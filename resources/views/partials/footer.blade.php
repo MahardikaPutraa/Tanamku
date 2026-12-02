@@ -79,9 +79,8 @@
             </p>
         </div>
 
-        <div class="border-t border-slate-100 mt-8 pt-6 flex flex-col sm:flex-row justify-between items-center gap-2.5 text-xs text-slate-500">
+        <div class="border-t border-slate-100 mt-8 pt-6 flex justify-center sm:justify-between items-center text-xs text-slate-500">
             <p>© {{ date('Y') }} TanamKu — Platform marketplace tanaman hias.</p>
-            <p class="font-medium text-slate-600">Tugas UTS Pemrograman Web Enterprise · Teknik Informatika S1</p>
         </div>
     </div>
 </footer>

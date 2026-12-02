@@ -16,6 +16,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name',
+        'avatar',
         'email',
         'password',
         'role',
@@ -49,6 +50,23 @@ class User extends Authenticatable
         return ! empty(trim((string) $this->alamat))
             && ! is_null($this->latitude)
             && ! is_null($this->longitude);
+    }
+
+    public function addresses()
+    {
+        return $this->hasMany(UserAddress::class)->orderByDesc('is_primary')->latest();
+    }
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (empty($this->avatar)) {
+            return null;
+        }
+        if (str_starts_with($this->avatar, 'data:') || str_starts_with($this->avatar, 'http')) {
+            return $this->avatar;
+        }
+
+        return asset('storage/' . $this->avatar);
     }
 
     public function isAdmin(): bool

@@ -192,7 +192,7 @@
     @endunless
 
     <!-- Main Content Area -->
-    <main class="flex-grow {{ request()->routeIs('plants.*') ? 'pb-4' : 'pb-20' }} md:pb-0">
+    <main class="flex-grow {{ request()->routeIs('plants.*', 'profile.*') ? 'pb-4' : 'pb-20' }} md:pb-0">
         @yield('content')
     </main>
 
@@ -200,56 +200,53 @@
     @unless (request()->routeIs('admin.*'))
         @include('partials.footer')
 
-        @unless (request()->routeIs('plants.*'))
-            <!-- Sticky Mobile Bottom Navigation (Marketplace Style) -->
+        @unless (request()->routeIs('plants.*', 'profile.*'))
+            <!-- Sticky Mobile Bottom Navigation (Beranda, Transaksi, Akun) -->
             <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] flex justify-around items-center">
-            <a href="{{ route('home') }}" class="flex flex-col items-center gap-0.5 {{ request()->routeIs('home') ? 'text-primary' : 'text-slate-500 hover:text-slate-900' }}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                </svg>
-                <span class="text-[10px] font-bold">Beranda</span>
-            </a>
-            <a href="{{ route('plants.index') }}" class="flex flex-col items-center gap-0.5 {{ request()->routeIs('plants.*') ? 'text-primary' : 'text-slate-500 hover:text-slate-900' }}">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
-                </svg>
-                <span class="text-[10px] font-bold">Katalog</span>
-            </a>
-            @auth
-                @if (auth()->user()->isBuyer())
-                    <a href="{{ route('carts.index') }}" class="flex flex-col items-center gap-0.5 relative {{ request()->routeIs('carts.*') ? 'text-primary' : 'text-slate-500 hover:text-slate-900' }}">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
-                        </svg>
-                        @if (auth()->user()->cartCount() > 0)
-                            <span class="absolute -top-1 right-2 min-w-[1rem] h-[1rem] px-1 rounded-full bg-danger text-white text-[9px] font-bold flex items-center justify-center">
-                                {{ auth()->user()->cartCount() }}
-                            </span>
-                        @endif
-                        <span class="text-[10px] font-bold">Keranjang</span>
-                    </a>
-                    <a href="{{ route('orders.mine') }}" class="flex flex-col items-center gap-0.5 {{ request()->routeIs('orders.mine') ? 'text-primary' : 'text-slate-500 hover:text-slate-900' }}">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                        </svg>
-                        <span class="text-[10px] font-bold">Pesanan</span>
-                    </a>
-                @elseif (auth()->user()->isSeller())
-                    <a href="{{ route('seller.dashboard') }}" class="flex flex-col items-center gap-0.5 {{ request()->routeIs('seller.*') ? 'text-primary' : 'text-slate-500 hover:text-slate-900' }}">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                        </svg>
-                        <span class="text-[10px] font-bold">Toko Saya</span>
-                    </a>
-                @endif
-            @else
-                <a href="{{ route('login') }}" class="flex flex-col items-center gap-0.5 text-slate-500 hover:text-slate-900">
+                <a href="{{ route('home') }}" class="flex flex-col items-center gap-0.5 {{ request()->routeIs('home') ? 'text-primary' : 'text-slate-500 hover:text-slate-900' }}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                     </svg>
-                    <span class="text-[10px] font-bold">Akun</span>
+                    <span class="text-[10px] font-bold">Beranda</span>
                 </a>
-            @endauth
+
+                @auth
+                    @if (auth()->user()->isSeller())
+                        <a href="{{ route('seller.orders.index') }}" class="flex flex-col items-center gap-0.5 {{ request()->routeIs('seller.orders.*') ? 'text-primary' : 'text-slate-500 hover:text-slate-900' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                            </svg>
+                            <span class="text-[10px] font-bold">Transaksi</span>
+                        </a>
+                    @else
+                        <a href="{{ route('orders.mine') }}" class="flex flex-col items-center gap-0.5 {{ request()->routeIs('orders.*') ? 'text-primary' : 'text-slate-500 hover:text-slate-900' }}">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                            </svg>
+                            <span class="text-[10px] font-bold">Transaksi</span>
+                        </a>
+                    @endif
+
+                    <a href="{{ route('profile.edit') }}" class="flex flex-col items-center gap-0.5 {{ request()->routeIs('profile.*') ? 'text-primary' : 'text-slate-500 hover:text-slate-900' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                        <span class="text-[10px] font-bold">Akun</span>
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="flex flex-col items-center gap-0.5 text-slate-500 hover:text-slate-900">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                        </svg>
+                        <span class="text-[10px] font-bold">Transaksi</span>
+                    </a>
+                    <a href="{{ route('login') }}" class="flex flex-col items-center gap-0.5 text-slate-500 hover:text-slate-900">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                        <span class="text-[10px] font-bold">Akun</span>
+                    </a>
+                @endauth
             </div>
         @endunless
     @endunless

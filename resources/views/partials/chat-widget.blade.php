@@ -1,11 +1,11 @@
 @auth
-    @if (auth()->user()->isBuyer() || auth()->user()->isSeller())
+    @if ((auth()->user()->isBuyer() || auth()->user()->isSeller()) && ! request()->routeIs('profile.*'))
         @php
             $cwUser = auth()->user();
             $cwIsSeller = $cwUser->isSeller();
         @endphp
 
-        <div id="tk-chat-widget" class="fixed {{ request()->routeIs('plants.*') ? 'bottom-5' : 'bottom-20 md:bottom-5' }} right-4 sm:right-5 z-[65]">
+        <div id="tk-chat-widget" class="fixed {{ request()->routeIs('plants.*', 'profile.*') ? 'bottom-5' : 'bottom-20 md:bottom-5' }} right-4 sm:right-5 z-[65]">
             {{-- Tombol Pill Mengambang (Kanan Bawah) --}}
             <button type="button" id="tk-chat-launcher"
                     class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-primary text-white text-xs sm:text-sm font-extrabold shadow-xl shadow-primary/30 hover:bg-primary-hover hover:scale-105 active:scale-95 transition-all">

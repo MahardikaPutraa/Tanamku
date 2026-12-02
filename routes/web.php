@@ -16,6 +16,7 @@ use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PlantController;
 use App\Http\Controllers\ProfileAddressController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Seller\DashboardController as SellerDashboardController;
 use App\Http\Controllers\Seller\OrderController as SellerOrderController;
@@ -88,7 +89,18 @@ Route::middleware('auth')->group(function () {
     Route::post('/email/verifikasi/kirim', [AuthController::class, 'sendEmailVerificationOtp'])->name('verification.send');
     Route::post('/email/verifikasi/cek', [AuthController::class, 'verifyEmailOtp'])->name('verification.check');
 
-    // Profil Alamat & Titik Peta Pembeli
+    // Profil Saya (Menu Akun + Sub-halaman Biodata, Alamat, Keamanan & Keluar)
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/profil/biodata', [ProfileController::class, 'biodata'])->name('profile.biodata');
+    Route::post('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/profil/daftar-alamat', [ProfileController::class, 'addresses'])->name('profile.addresses.index');
+    Route::post('/profil/alamat-baru', [ProfileController::class, 'storeAddress'])->name('profile.addresses.store');
+    Route::patch('/profil/alamat-baru/{address}/utama', [ProfileController::class, 'setPrimaryAddress'])->name('profile.addresses.primary');
+    Route::delete('/profil/alamat-baru/{address}', [ProfileController::class, 'destroyAddress'])->name('profile.addresses.destroy');
+    Route::get('/profil/keamanan', [ProfileController::class, 'security'])->name('profile.security');
+    Route::post('/profil/keamanan', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
+    // Profil Alamat & Titik Peta Pembeli (langsung setelah verifikasi)
     Route::get('/profil/alamat', [ProfileAddressController::class, 'edit'])->name('profile.address');
     Route::post('/profil/alamat', [ProfileAddressController::class, 'update'])->name('profile.address.update');
 
