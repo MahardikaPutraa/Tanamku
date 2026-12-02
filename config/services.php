@@ -47,4 +47,8 @@ return [
         'is_production' => filter_var(env('MIDTRANS_IS_PRODUCTION', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    'biteship' => [
+        'api_key' => env('BITESHIP_API_KEY'),
+    ],
+
 ];

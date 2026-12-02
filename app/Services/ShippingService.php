@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Store;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class ShippingService
@@ -83,9 +85,9 @@ class ShippingService
     }
 
     /**
-     * Daftar kurir untuk toko tertentu berdasarkan koordinat pembeli (jarak Haversine).
+     * Daftar kurir untuk toko tertentu berdasarkan koordinat pembeli (Biteship + fallback lokal Haversine).
      *
-     * @return array{jarak_km: ?float, kurir: array<string, array<string, mixed>>}
+     * @return array{jarak_km: ?float, source: string, kurir: array<string, array<string, mixed>>}
      */
     public static function daftarKurirUntukToko(Store $store, int $jumlahItem = 1, ?float $buyerLat = null, ?float $buyerLng = null): array
     {
@@ -112,10 +114,96 @@ class ShippingService
             $daftar['instan']['reason'] = 'Jarak ' . number_format($jarakKm, 1, ',', '.') . ' km';
         }
 
+        $source = 'local';
+        $biteshipRates = self::cekTarifBiteship($storeCoords, $jumlahItem, $buyerLat, $buyerLng, $jarakKm);
+        if ($biteshipRates !== null) {
+            $source = 'biteship';
+            foreach ($biteshipRates as $kode => $override) {
+                if (isset($daftar[$kode])) {
+                    $daftar[$kode] = array_merge($daftar[$kode], $override);
+                }
+            }
+        }
+
         return [
             'jarak_km' => $jarakKm,
+            'source' => $source,
             'kurir' => $daftar,
         ];
+    }
+
+    /**
+     * Ambil tarif kurir langsung dari Biteship API (mengembalikan null bila gagal/kuota habis agar fallback ke lokal).
+     */
+    private static function cekTarifBiteship(?array $storeCoords, int $jumlahItem, ?float $buyerLat, ?float $buyerLng, ?float $jarakKm): ?array
+    {
+        $apiKey = (string) config('services.biteship.api_key');
+        if ($apiKey === '' || ! $storeCoords || $buyerLat === null || $buyerLng === null) {
+            return null;
+        }
+
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => $apiKey,
+            ])
+                ->acceptJson()
+                ->timeout(5)
+                ->post('https://api.biteship.com/v1/rates/couriers', [
+                    'origin_latitude' => $storeCoords[0],
+                    'origin_longitude' => $storeCoords[1],
+                    'destination_latitude' => $buyerLat,
+                    'destination_longitude' => $buyerLng,
+                    'couriers' => 'jne,jnt,sicepat,gosend,grab',
+                    'items' => [
+                        [
+                            'name' => 'Tanaman Hias TanamKu',
+                            'value' => 50000 * max(1, $jumlahItem),
+                            'weight' => 500 * max(1, $jumlahItem),
+                            'quantity' => 1,
+                        ],
+                    ],
+                ]);
+
+            if (! $response->successful()) {
+                Log::info('[Biteship] Fallback ke tarif lokal (HTTP ' . $response->status() . ')');
+                return null;
+            }
+
+            $pricing = $response->json('pricing');
+            if (! is_array($pricing) || empty($pricing)) {
+                return null;
+            }
+
+            $mapped = [];
+            foreach ($pricing as $row) {
+                $company = mb_strtolower((string) ($row['courier_code'] ?? ''));
+                $price = (int) ($row['price'] ?? 0);
+                if ($price <= 0) {
+                    continue;
+                }
+
+                $durasi = trim((string) ($row['duration'] ?? ''));
+                if ($company === 'jne' && ! isset($mapped['jne'])) {
+                    $mapped['jne'] = ['tarif' => $price, 'estimasi' => $durasi ?: '2–3 hari', 'available' => true];
+                } elseif ($company === 'jnt' && ! isset($mapped['jnt'])) {
+                    $mapped['jnt'] = ['tarif' => $price, 'estimasi' => $durasi ?: '2–3 hari', 'available' => true];
+                } elseif ($company === 'sicepat' && ! isset($mapped['sicepat'])) {
+                    $mapped['sicepat'] = ['tarif' => $price, 'estimasi' => $durasi ?: '1–3 hari', 'available' => true];
+                } elseif (in_array($company, ['gosend', 'grab'], true) && $jarakKm !== null && $jarakKm <= self::MAX_INSTAN_KM && ! isset($mapped['instan'])) {
+                    $mapped['instan'] = [
+                        'tarif' => $price,
+                        'estimasi' => $durasi ?: '1–3 jam',
+                        'available' => true,
+                        'reason' => 'Jarak ' . number_format($jarakKm, 1, ',', '.') . ' km',
+                    ];
+                }
+            }
+
+            return ! empty($mapped) ? $mapped : null;
+        } catch (\Throwable $e) {
+            Log::info('[Biteship] Fallback ke tarif lokal: ' . $e->getMessage());
+            return null;
+        }
     }
 
     /**

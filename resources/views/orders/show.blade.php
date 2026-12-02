@@ -50,26 +50,37 @@
                     </a>
                 </div>
             @elseif ($order->isPaid())
-                <div class="mt-6 bg-emerald-50/90 border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
-                            <p class="text-sm font-extrabold text-emerald-950">Pembayaran Berhasil (Lunas)</p>
+                @if (session('success') || $order->status === 'baru')
+                    <div id="paid-temp-banner" class="mt-6 bg-emerald-50/90 border border-emerald-200 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-all duration-500">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
+                                <p class="text-sm font-extrabold text-emerald-950">Pembayaran Berhasil (Lunas)</p>
+                            </div>
+                            <p class="mt-1 text-xs text-emerald-800 leading-relaxed">
+                                Pembayaran via Midtrans sebesar <strong>Rp {{ number_format($groupedOrders->count() > 1 ? $groupedTotal : $order->total_harga, 0, ',', '.') }}</strong> telah diterima{{ $order->paid_at ? ' pada ' . $order->paid_at->format('d M Y, H:i') : '' }}.
+                                @if ($groupedOrders->count() > 1)
+                                    ({{ $groupedOrders->count() }} toko sekaligus: {{ $groupedOrders->pluck('kode_pesanan')->implode(', ') }}).
+                                @endif
+                                @if ($order->status === 'baru')
+                                    Pesanan Anda sedang diteruskan ke penjual untuk segera diproses.
+                                @endif
+                            </p>
                         </div>
-                        <p class="mt-1 text-xs text-emerald-800 leading-relaxed">
-                            Pembayaran via Midtrans sebesar <strong>Rp {{ number_format($groupedOrders->count() > 1 ? $groupedTotal : $order->total_harga, 0, ',', '.') }}</strong> telah diterima{{ $order->paid_at ? ' pada ' . $order->paid_at->format('d M Y, H:i') : '' }}.
-                            @if ($groupedOrders->count() > 1)
-                                ({{ $groupedOrders->count() }} toko sekaligus: {{ $groupedOrders->pluck('kode_pesanan')->implode(', ') }}).
-                            @endif
-                            @if ($order->status === 'baru')
-                                Pesanan Anda sedang diteruskan ke penjual untuk segera diproses.
-                            @endif
-                        </p>
+                        <span class="self-start sm:self-center px-3.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs font-extrabold text-emerald-800">
+                            Lunas via Midtrans
+                        </span>
                     </div>
-                    <span class="self-start sm:self-center px-3.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs font-extrabold text-emerald-800">
-                        Lunas via Midtrans
-                    </span>
-                </div>
+                    <script>
+                        setTimeout(function () {
+                            const b = document.getElementById('paid-temp-banner');
+                            if (!b) return;
+                            b.style.opacity = '0';
+                            b.style.transform = 'translateY(-6px)';
+                            setTimeout(() => b.remove(), 500);
+                        }, 5000);
+                    </script>
+                @endif
             @else
                 <div class="mt-6 bg-gradient-to-br from-amber-50 to-orange-50/50 border border-amber-200/90 rounded-2xl p-5 sm:p-6 shadow-xs">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -120,21 +131,28 @@
                 @endphp
                 <div class="mt-4 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-                        <div>
-                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Lacak Pengiriman &amp; Status</h2>
-                            @if ($order->layanan_kurir)
-                                <p class="text-xs text-slate-500 mt-0.5">
-                                    Kurir: <strong class="text-slate-800">{{ $order->layanan_kurir }}</strong>
-                                    @if ($order->no_resi)
-                                        · Resi: <span class="font-mono font-bold text-primary">{{ $order->no_resi }}</span>
-                                    @endif
-                                </p>
-                            @endif
-                        </div>
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Lacak Pengiriman &amp; Status</h2>
                         @if ($order->dikirim_at)
-                            <span class="text-[11px] text-slate-500 font-medium">Dikirim {{ $order->dikirim_at->format('d M Y, H:i') }}</span>
+                            <span class="text-xs text-slate-500 font-semibold">Dikirim {{ $order->dikirim_at->format('d M Y, H:i') }}</span>
                         @endif
                     </div>
+
+                    @if ($order->layanan_kurir || $order->no_resi)
+                        <div class="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80">
+                            @if ($order->layanan_kurir)
+                                <div>
+                                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Kurir Pengiriman</span>
+                                    <p class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">{{ $order->layanan_kurir }}</p>
+                                </div>
+                            @endif
+                            @if ($order->no_resi)
+                                <div>
+                                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Nomor Resi</span>
+                                    <p class="text-base sm:text-xl font-mono font-black tracking-wide text-primary mt-0.5 select-all">{{ $order->no_resi }}</p>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
 
                     <div class="grid grid-cols-4 gap-2 text-center text-[11px]">
                         <div class="p-2.5 rounded-xl border {{ $stepPaid ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-400' }}">
