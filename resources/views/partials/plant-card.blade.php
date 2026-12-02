@@ -106,12 +106,11 @@
             @else
                 <form method="POST" action="{{ route('carts.store', $plant) }}" class="js-add-to-cart-form shrink-0">
                     @csrf
-                    <button type="submit" title="Tambah ke Keranjang"
-                            class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all active:scale-95 bg-primary text-white hover:bg-primary-hover shadow-xs hover:shadow-md shadow-primary/20">
-                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button type="submit" title="Tambah ke Keranjang" aria-label="Tambah ke Keranjang"
+                            class="inline-flex items-center justify-center p-2 sm:p-2.5 rounded-xl transition-all active:scale-95 bg-primary text-white hover:bg-primary-hover shadow-xs hover:shadow-md shadow-primary/20">
+                        <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                         </svg>
-                        <span>+ Keranjang</span>
                     </button>
                 </form>
             @endif

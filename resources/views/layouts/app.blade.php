@@ -459,7 +459,8 @@
                         }
                         showCartToast('✓ ' + (data.message || 'Ditambahkan ke keranjang.'), false);
                         if (btn) {
-                            btn.innerHTML = '<span>✓ Ditambahkan</span>';
+                            const isCompactIcon = !btn.textContent.trim();
+                            btn.innerHTML = isCompactIcon ? '<span class="w-4 h-4 sm:w-[18px] sm:h-[18px] inline-flex items-center justify-center font-black text-xs">✓</span>' : '<span>✓ Ditambahkan</span>';
                             setTimeout(() => {
                                 btn.innerHTML = originalHtml;
                                 btn.disabled = false;
