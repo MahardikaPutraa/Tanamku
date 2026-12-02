@@ -21,6 +21,10 @@ class User extends Authenticatable
         'role',
         'no_hp',
         'alamat',
+        'patokan',
+        'kota',
+        'latitude',
+        'longitude',
         'is_active',
     ];
 
@@ -35,7 +39,16 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
+    }
+
+    public function hasCompletedAddress(): bool
+    {
+        return ! empty(trim((string) $this->alamat))
+            && ! is_null($this->latitude)
+            && ! is_null($this->longitude);
     }
 
     public function isAdmin(): bool

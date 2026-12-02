@@ -146,37 +146,73 @@
                     </div>
 
                     {{-- ALAMAT PENGIRIMAN (HANYA DITAMPILKAN SAAT METODE "DIKIRIM") --}}
-                    <div id="field-alamat-pengiriman" class="{{ $isAmbilAwal ? 'hidden' : '' }}">
-                        <label for="alamat" class="block text-xs font-bold text-slate-700 mb-1.5">
-                            Alamat Lengkap Pengiriman <span class="text-red-500">*</span>
-                        </label>
-                        <textarea id="alamat" name="alamat" rows="3" maxlength="500"
-                                  placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota tujuan pengiriman"
-                                  {{ $isAmbilAwal ? '' : 'required' }}
-                                  class="w-full px-4 py-2.5 rounded-xl border text-sm outline-none transition resize-none shadow-2xs
-                                         @error('alamat') border-red-400 @else border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 @enderror">{{ old('alamat', $user->alamat) }}</textarea>
-                        @error('alamat')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                    <div id="field-alamat-pengiriman" class="{{ $isAmbilAwal ? 'hidden' : '' }} space-y-4">
+                        @include('partials.map-picker', [
+                            'lat' => $user->latitude,
+                            'lng' => $user->longitude,
+                            'alamatId' => 'alamat',
+                        ])
+
+                        <div>
+                            <label for="alamat" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Alamat Lengkap Pengiriman <span class="text-red-500">*</span>
+                            </label>
+                            <textarea id="alamat" name="alamat" rows="3" maxlength="500"
+                                      placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota tujuan pengiriman"
+                                      {{ $isAmbilAwal ? '' : 'required' }}
+                                      class="w-full px-4 py-2.5 rounded-xl border text-sm outline-none transition resize-none shadow-2xs
+                                             @error('alamat') border-red-400 @else border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 @enderror">{{ old('alamat', $user->alamat) }}</textarea>
+                            @error('alamat')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div>
+                            <label for="patokan" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Patokan Lokasi <span class="font-normal text-slate-400">(opsional)</span>
+                            </label>
+                            <input type="text" id="patokan" name="patokan" maxlength="255"
+                                   value="{{ old('patokan', $user->patokan) }}"
+                                   placeholder="Contoh: Rumah pagar hijau sebelah minimarket / depan masjid"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition shadow-2xs">
+                        </div>
                     </div>
 
                     {{-- PILIHAN KURIR PENGIRIMAN (HANYA MUNCUL SAAT "DIKIRIM") --}}
                     @php
                         $defaultKurir = old('kurir', 'jne');
+                        if (! ($opsiKurir[$defaultKurir]['available'] ?? true)) {
+                            $defaultKurir = 'jne';
+                        }
                     @endphp
                     <div id="field-kurir-pengiriman" class="{{ $isAmbilAwal ? 'hidden' : '' }}">
-                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">Pilih Kurir Pengiriman</span>
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <span class="block text-xs font-bold uppercase tracking-wider text-slate-700">Pilih Kurir Pengiriman</span>
+                            <span id="checkout-jarak-badge" class="text-[11px] font-semibold text-primary">
+                                {{ $jarakKm !== null ? 'Jarak dari toko: ' . number_format($jarakKm, 1, ',', '.') . ' km' : '' }}
+                            </span>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             @foreach ($opsiKurir as $kode => $k)
-                                <label class="cursor-pointer">
+                                @php $avail = $k['available'] ?? true; @endphp
+                                <label class="js-kurir-card {{ $avail ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed' }}" data-kurir="{{ $kode }}">
                                     <input type="radio" name="kurir" value="{{ $kode }}"
                                            data-tarif="{{ $k['tarif'] }}"
                                            class="js-kurir-radio peer sr-only"
-                                           @checked($defaultKurir === $kode)>
+                                           @checked($defaultKurir === $kode)
+                                           @disabled(! $avail)>
                                     <div class="rounded-2xl border-2 border-slate-200 p-3.5 transition-all peer-checked:border-primary peer-checked:bg-emerald-50/50 peer-checked:shadow-2xs flex items-center justify-between gap-2">
-                                        <div>
+                                        <div class="min-w-0">
                                             <span class="block text-xs font-extrabold text-slate-900">{{ $k['nama'] }}</span>
-                                            <span class="block text-[11px] text-slate-500 mt-0.5">Estimasi {{ $k['estimasi'] }}</span>
+                                            <span class="js-kurir-sub block text-[11px] text-slate-500 mt-0.5">
+                                                @if (! $avail && ! empty($k['reason']))
+                                                    {{ $k['reason'] }}
+                                                @else
+                                                    Estimasi {{ $k['estimasi'] }}{{ $kode === 'instan' && ! empty($k['reason']) ? ' · ' . $k['reason'] : '' }}
+                                                @endif
+                                            </span>
                                         </div>
-                                        <span class="text-xs font-black text-primary whitespace-nowrap">Rp {{ number_format($k['tarif'], 0, ',', '.') }}</span>
+                                        <span class="js-kurir-tarif text-xs font-black text-primary whitespace-nowrap">
+                                            {{ $avail ? 'Rp ' . number_format($k['tarif'], 0, ',', '.') : 'N/A' }}
+                                        </span>
                                     </div>
                                 </label>
                             @endforeach
@@ -338,6 +374,67 @@
 
         document.querySelectorAll('.js-kurir-radio').forEach((r) => {
             r.addEventListener('change', updateTotals);
+        });
+
+        window.addEventListener('tanamku:coords-changed', async function (e) {
+            const { lat, lng } = e.detail || {};
+            if (!lat || !lng) return;
+
+            try {
+                const res = await fetch(@json(route('checkout.shipping.quote')), {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': @json(csrf_token()),
+                    },
+                    body: JSON.stringify({
+                        latitude: lat,
+                        longitude: lng,
+                        stores: [{ id: {{ (int) $store->id }}, qty: {{ (int) $items->sum('jumlah') }} }],
+                    }),
+                });
+                const data = await res.json();
+                const info = data.stores?.[{{ (int) $store->id }}];
+                if (!info) return;
+
+                const jarakBadge = document.getElementById('checkout-jarak-badge');
+                if (jarakBadge && info.jarak_km !== null) {
+                    jarakBadge.textContent = 'Jarak dari toko: ' + Number(info.jarak_km).toLocaleString('id-ID') + ' km';
+                }
+
+                Object.entries(info.kurir || {}).forEach(([kode, k]) => {
+                    const card = document.querySelector('.js-kurir-card[data-kurir="' + kode + '"]');
+                    if (!card) return;
+                    const radio = card.querySelector('.js-kurir-radio');
+                    const sub = card.querySelector('.js-kurir-sub');
+                    const tarifEl = card.querySelector('.js-kurir-tarif');
+
+                    if (radio) {
+                        radio.dataset.tarif = k.tarif;
+                        radio.disabled = !k.available;
+                        if (!k.available && radio.checked) {
+                            radio.checked = false;
+                            const jne = document.querySelector('.js-kurir-radio[value="jne"]');
+                            if (jne) jne.checked = true;
+                        }
+                    }
+                    card.classList.toggle('opacity-50', !k.available);
+                    card.classList.toggle('cursor-not-allowed', !k.available);
+                    card.classList.toggle('cursor-pointer', k.available);
+
+                    if (sub) {
+                        sub.textContent = k.available
+                            ? ('Estimasi ' + k.estimasi + (kode === 'instan' && k.reason ? ' · ' + k.reason : ''))
+                            : (k.reason || 'Tidak tersedia');
+                    }
+                    if (tarifEl) {
+                        tarifEl.textContent = k.available ? formatRupiah(k.tarif) : 'N/A';
+                    }
+                });
+
+                updateTotals();
+            } catch (err) {}
         });
 
         radios.forEach(function (radio) {

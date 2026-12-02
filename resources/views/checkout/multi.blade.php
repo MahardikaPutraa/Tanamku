@@ -94,24 +94,43 @@
                                 {{-- Kurir Toko Ini --}}
                                 @php
                                     $opsiToko = $kurirPerToko[$storeId] ?? [];
+                                    $jarakToko = $jarakPerToko[$storeId] ?? null;
                                     $defaultKurirToko = old('kurir.' . $store->id, 'jne');
+                                    if (! ($opsiToko[$defaultKurirToko]['available'] ?? true)) {
+                                        $defaultKurirToko = 'jne';
+                                    }
                                 @endphp
                                 <div class="js-multi-kurir-box {{ $defaultMetode === 'ambil' ? 'hidden' : '' }} pt-2 border-t border-slate-200/70" data-store-id="{{ $store->id }}">
-                                    <span class="block text-[11px] font-bold text-slate-600 mb-2">Pilih Kurir Pengiriman:</span>
-                                    <div class="grid grid-cols-2 gap-2">
+                                    <div class="flex items-center justify-between gap-2 mb-2">
+                                        <span class="block text-[11px] font-bold text-slate-600">Pilih Kurir Pengiriman:</span>
+                                        <span class="js-multi-jarak text-[10px] font-semibold text-primary" data-store-id="{{ $store->id }}">
+                                            {{ $jarakToko !== null ? number_format($jarakToko, 1, ',', '.') . ' km' : '' }}
+                                        </span>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         @foreach ($opsiToko as $kode => $k)
-                                            <label class="cursor-pointer">
+                                            @php $avail = $k['available'] ?? true; @endphp
+                                            <label class="js-multi-kurir-card {{ $avail ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed' }}" data-store-id="{{ $store->id }}" data-kurir="{{ $kode }}">
                                                 <input type="radio" name="kurir[{{ $store->id }}]" value="{{ $kode }}"
                                                        data-store-id="{{ $store->id }}"
                                                        data-tarif="{{ $k['tarif'] }}"
                                                        class="js-multi-kurir peer sr-only"
-                                                       @checked($defaultKurirToko === $kode)>
+                                                       @checked($defaultKurirToko === $kode)
+                                                       @disabled(! $avail)>
                                                 <div class="rounded-xl border border-slate-200 bg-white px-3 py-2 flex items-center justify-between gap-1.5 transition-all peer-checked:border-primary peer-checked:bg-emerald-50/60">
                                                     <div class="min-w-0">
                                                         <span class="block text-[11px] font-bold text-slate-800 truncate">{{ $k['nama'] }}</span>
-                                                        <span class="block text-[10px] text-slate-500">{{ $k['estimasi'] }}</span>
+                                                        <span class="js-multi-kurir-sub block text-[10px] text-slate-500">
+                                                            @if (! $avail && ! empty($k['reason']))
+                                                                {{ $k['reason'] }}
+                                                            @else
+                                                                {{ $k['estimasi'] }}
+                                                            @endif
+                                                        </span>
                                                     </div>
-                                                    <span class="text-[11px] font-extrabold text-primary shrink-0">Rp {{ number_format($k['tarif'], 0, ',', '.') }}</span>
+                                                    <span class="js-multi-kurir-tarif text-[11px] font-extrabold text-primary shrink-0">
+                                                        {{ $avail ? 'Rp ' . number_format($k['tarif'], 0, ',', '.') : 'N/A' }}
+                                                    </span>
                                                 </div>
                                             </label>
                                         @endforeach
@@ -142,15 +161,33 @@
                     </div>
 
                     {{-- ALAMAT PENGIRIMAN --}}
-                    <div id="field-alamat-multi">
-                        <label for="alamat" class="block text-xs font-bold text-slate-700 mb-1.5">
-                            Alamat Lengkap Pengiriman <span class="text-red-500">*</span>
-                        </label>
-                        <textarea id="alamat" name="alamat" rows="3" maxlength="500"
-                                  placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota tujuan pengiriman"
-                                  class="w-full px-4 py-2.5 rounded-xl border text-sm outline-none transition resize-none shadow-2xs
-                                         @error('alamat') border-red-400 @else border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 @enderror">{{ old('alamat', $user->alamat) }}</textarea>
-                        @error('alamat')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                    <div id="field-alamat-multi" class="space-y-4">
+                        @include('partials.map-picker', [
+                            'lat' => $user->latitude,
+                            'lng' => $user->longitude,
+                            'alamatId' => 'alamat',
+                        ])
+
+                        <div>
+                            <label for="alamat" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Alamat Lengkap Pengiriman <span class="text-red-500">*</span>
+                            </label>
+                            <textarea id="alamat" name="alamat" rows="3" maxlength="500"
+                                      placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota tujuan pengiriman"
+                                      class="w-full px-4 py-2.5 rounded-xl border text-sm outline-none transition resize-none shadow-2xs
+                                             @error('alamat') border-red-400 @else border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 @enderror">{{ old('alamat', $user->alamat) }}</textarea>
+                            @error('alamat')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </div>
+
+                        <div>
+                            <label for="patokan" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Patokan Lokasi <span class="font-normal text-slate-400">(opsional)</span>
+                            </label>
+                            <input type="text" id="patokan" name="patokan" maxlength="255"
+                                   value="{{ old('patokan', $user->patokan) }}"
+                                   placeholder="Contoh: Rumah pagar hijau sebelah minimarket / depan masjid"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition shadow-2xs">
+                        </div>
                     </div>
 
                     {{-- CATATAN --}}
@@ -281,6 +318,61 @@
 
         document.querySelectorAll('.js-multi-metode, .js-multi-kurir').forEach((radio) => {
             radio.addEventListener('change', syncAll);
+        });
+
+        window.addEventListener('tanamku:coords-changed', async function (e) {
+            const { lat, lng } = e.detail || {};
+            if (!lat || !lng) return;
+
+            const storesPayload = [
+                @foreach ($perToko as $storeId => $storeItems)
+                    { id: {{ (int) $storeId }}, qty: {{ (int) $storeItems->sum('jumlah') }} },
+                @endforeach
+            ];
+
+            try {
+                const res = await fetch(@json(route('checkout.shipping.quote')), {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': @json(csrf_token()),
+                    },
+                    body: JSON.stringify({ latitude: lat, longitude: lng, stores: storesPayload }),
+                });
+                const data = await res.json();
+                Object.entries(data.stores || {}).forEach(([storeId, info]) => {
+                    const jarakEl = document.querySelector('.js-multi-jarak[data-store-id="' + storeId + '"]');
+                    if (jarakEl && info.jarak_km !== null) {
+                        jarakEl.textContent = Number(info.jarak_km).toLocaleString('id-ID') + ' km';
+                    }
+
+                    Object.entries(info.kurir || {}).forEach(([kode, k]) => {
+                        const card = document.querySelector('.js-multi-kurir-card[data-store-id="' + storeId + '"][data-kurir="' + kode + '"]');
+                        if (!card) return;
+                        const radio = card.querySelector('.js-multi-kurir');
+                        const sub = card.querySelector('.js-multi-kurir-sub');
+                        const tarifEl = card.querySelector('.js-multi-kurir-tarif');
+
+                        if (radio) {
+                            radio.dataset.tarif = k.tarif;
+                            radio.disabled = !k.available;
+                            if (!k.available && radio.checked) {
+                                radio.checked = false;
+                                const jne = document.querySelector('.js-multi-kurir[data-store-id="' + storeId + '"][value="jne"]');
+                                if (jne) jne.checked = true;
+                            }
+                        }
+                        card.classList.toggle('opacity-50', !k.available);
+                        card.classList.toggle('cursor-not-allowed', !k.available);
+                        card.classList.toggle('cursor-pointer', k.available);
+                        if (sub) sub.textContent = k.available ? k.estimasi : (k.reason || 'Tidak tersedia');
+                        if (tarifEl) tarifEl.textContent = k.available ? formatRupiah(k.tarif) : 'N/A';
+                    });
+                });
+
+                syncAll();
+            } catch (err) {}
         });
 
         syncAll();

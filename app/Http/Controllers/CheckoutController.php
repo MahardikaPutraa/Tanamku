@@ -20,6 +20,11 @@ class CheckoutController extends Controller
     {
         abort_if(! $store->isAktif(), 404);
 
+        if (! auth()->user()->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice')
+                ->with('error', 'Silakan verifikasi email Anda terlebih dahulu sebelum melakukan checkout.');
+        }
+
         $selectedIds = array_values(array_filter(array_map('intval', (array) $request->input('items', []))));
         $items = $this->itemKeranjang($store, $selectedIds);
 
@@ -31,9 +36,16 @@ class CheckoutController extends Controller
         $user = auth()->user();
         $total = $items->sum(fn (CartItem $item) => $item->subtotal);
         $midtransSiap = $midtrans->isConfigured();
-        $opsiKurir = ShippingService::daftarKurir((int) $items->sum('jumlah'));
+        $shipping = ShippingService::daftarKurirUntukToko(
+            $store,
+            (int) $items->sum('jumlah'),
+            $user->latitude,
+            $user->longitude
+        );
+        $opsiKurir = $shipping['kurir'];
+        $jarakKm = $shipping['jarak_km'];
 
-        return view('checkout.create', compact('store', 'items', 'total', 'user', 'midtransSiap', 'opsiKurir'));
+        return view('checkout.create', compact('store', 'items', 'total', 'user', 'midtransSiap', 'opsiKurir', 'jarakKm'));
     }
 
     /**
@@ -43,6 +55,11 @@ class CheckoutController extends Controller
     public function store(Request $request, Store $store, MidtransService $midtrans)
     {
         abort_if(! $store->isAktif(), 403, 'Toko ini belum aktif.');
+
+        if (! auth()->user()->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice')
+                ->with('error', 'Silakan verifikasi email Anda terlebih dahulu sebelum melakukan checkout.');
+        }
 
         $selectedIds = array_values(array_filter(array_map('intval', (array) $request->input('items', []))));
         $items = $this->itemKeranjang($store, $selectedIds);
@@ -64,6 +81,9 @@ class CheckoutController extends Controller
             'nama_penerima' => ['required', 'string', 'max:100'],
             'no_hp' => ['required', 'string', 'max:20', 'regex:/^[0-9\+\-\s]{8,20}$/'],
             'alamat' => [$isAmbil ? 'nullable' : 'required', 'string', $isAmbil ? 'max:500' : 'min:10', 'max:500'],
+            'patokan' => ['nullable', 'string', 'max:255'],
+            'latitude' => [$isAmbil ? 'nullable' : 'required', 'numeric', 'between:-90,90'],
+            'longitude' => [$isAmbil ? 'nullable' : 'required', 'numeric', 'between:-180,180'],
             'metode_serah' => ['required', 'in:' . implode(',', $metodeBoleh)],
             'kurir' => [$isAmbil ? 'nullable' : 'required', 'in:jne,jnt,sicepat,instan'],
             'catatan' => ['nullable', 'string', 'max:500'],
@@ -71,18 +91,32 @@ class CheckoutController extends Controller
             'no_hp.regex' => 'Nomor HP hanya boleh berisi angka, spasi, tanda + atau -.',
             'alamat.required' => 'Alamat pengiriman wajib diisi untuk pesanan yang dikirim.',
             'alamat.min' => 'Alamat pengiriman terlalu pendek, minimal 10 karakter.',
+            'latitude.required' => 'Silakan tentukan titik alamat Anda di peta untuk menghitung ongkos kirim.',
+            'longitude.required' => 'Silakan tentukan titik alamat Anda di peta untuk menghitung ongkos kirim.',
             'metode_serah.in' => 'Metode penyerahan tidak tersedia di toko ini.',
             'kurir.required' => 'Pilih kurir pengiriman terlebih dahulu.',
         ]);
 
         $metodePembayaran = 'midtrans';
         $totalItemQty = (int) $items->sum('jumlah');
+        $buyerLat = isset($data['latitude']) ? (float) $data['latitude'] : null;
+        $buyerLng = isset($data['longitude']) ? (float) $data['longitude'] : null;
+        $jarakKm = null;
+
         if ($isAmbil) {
             $kurirKode = 'ambil';
             $layananKurir = 'Ambil di Toko';
             $ongkir = 0;
         } else {
-            $kurirInfo = ShippingService::cariKurir($data['kurir'] ?? 'jne', $totalItemQty);
+            $shipping = ShippingService::daftarKurirUntukToko($store, $totalItemQty, $buyerLat, $buyerLng);
+            $jarakKm = $shipping['jarak_km'];
+            $kurirDipilih = $data['kurir'] ?? 'jne';
+            $kurirInfo = $shipping['kurir'][$kurirDipilih] ?? $shipping['kurir']['jne'];
+
+            if (empty($kurirInfo['available'])) {
+                return back()->with('error', $kurirInfo['reason'] ?? 'Kurir tidak tersedia untuk jarak Anda.')->withInput();
+            }
+
             $kurirKode = $kurirInfo['kode'];
             $layananKurir = $kurirInfo['nama'] . ' (' . $kurirInfo['estimasi'] . ')';
             $ongkir = $kurirInfo['tarif'];
@@ -93,7 +127,7 @@ class CheckoutController extends Controller
             : $data['alamat'];
 
         try {
-            $order = DB::transaction(function () use ($items, $store, $data, $alamatFinal, $metodePembayaran, $kurirKode, $layananKurir, $ongkir) {
+            $order = DB::transaction(function () use ($items, $store, $data, $alamatFinal, $metodePembayaran, $kurirKode, $layananKurir, $ongkir, $buyerLat, $buyerLng, $jarakKm) {
                 // Kunci baris produk dan validasi stok terkini secara atomik (mencegah race condition)
                 foreach ($items as $item) {
                     $plant = Plant::whereKey($item->plant_id)->lockForUpdate()->first();
@@ -115,11 +149,15 @@ class CheckoutController extends Controller
                     'nama_penerima' => $data['nama_penerima'],
                     'no_hp' => $data['no_hp'],
                     'alamat' => $alamatFinal,
+                    'patokan' => $data['patokan'] ?? null,
+                    'latitude' => $buyerLat,
+                    'longitude' => $buyerLng,
                     'metode_serah' => $data['metode_serah'],
                     'metode_pembayaran' => $metodePembayaran,
                     'kurir' => $kurirKode,
                     'layanan_kurir' => $layananKurir,
                     'ongkir' => $ongkir,
+                    'jarak_km' => $jarakKm,
                     'catatan' => $data['catatan'] ?? null,
                     'total_harga' => $total,
                     'status' => 'baru',
@@ -154,6 +192,9 @@ class CheckoutController extends Controller
         $updateProfil = ['no_hp' => $data['no_hp']];
         if (! $isAmbil && ! empty($data['alamat'])) {
             $updateProfil['alamat'] = $data['alamat'];
+            $updateProfil['patokan'] = $data['patokan'] ?? null;
+            $updateProfil['latitude'] = $buyerLat;
+            $updateProfil['longitude'] = $buyerLng;
         }
         auth()->user()->update($updateProfil);
 
@@ -181,6 +222,11 @@ class CheckoutController extends Controller
      */
     public function createMulti(Request $request, MidtransService $midtrans)
     {
+        if (! auth()->user()->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice')
+                ->with('error', 'Silakan verifikasi email Anda terlebih dahulu sebelum melakukan checkout.');
+        }
+
         $selectedIds = array_values(array_filter(array_map('intval', (array) $request->input('items', []))));
 
         $items = CartItem::with(['plant.store'])
@@ -198,12 +244,19 @@ class CheckoutController extends Controller
         }
 
         $perToko = $items->groupBy(fn (CartItem $item) => $item->plant->store_id);
-        $kurirPerToko = $perToko->map(fn ($storeItems) => ShippingService::daftarKurir((int) $storeItems->sum('jumlah')));
         $user = auth()->user();
+        $shippingPerToko = $perToko->map(fn ($storeItems) => ShippingService::daftarKurirUntukToko(
+            $storeItems->first()->plant->store,
+            (int) $storeItems->sum('jumlah'),
+            $user->latitude,
+            $user->longitude
+        ));
+        $kurirPerToko = $shippingPerToko->map(fn ($s) => $s['kurir']);
+        $jarakPerToko = $shippingPerToko->map(fn ($s) => $s['jarak_km']);
         $total = $items->sum(fn (CartItem $item) => $item->subtotal);
         $midtransSiap = $midtrans->isConfigured();
 
-        return view('checkout.multi', compact('perToko', 'kurirPerToko', 'items', 'total', 'user', 'midtransSiap'));
+        return view('checkout.multi', compact('perToko', 'kurirPerToko', 'jarakPerToko', 'items', 'total', 'user', 'midtransSiap'));
     }
 
     /**
@@ -211,6 +264,11 @@ class CheckoutController extends Controller
      */
     public function storeMulti(Request $request, MidtransService $midtrans)
     {
+        if (! auth()->user()->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice')
+                ->with('error', 'Silakan verifikasi email Anda terlebih dahulu sebelum melakukan checkout.');
+        }
+
         $selectedIds = array_values(array_filter(array_map('intval', (array) $request->input('items', []))));
 
         $items = CartItem::with(['plant.store'])
@@ -233,7 +291,6 @@ class CheckoutController extends Controller
 
         $adaKirim = false;
         $metodePerToko = [];
-        $kurirPerToko = [];
         foreach ($perToko as $storeId => $storeItems) {
             $store = $storeItems->first()->plant->store;
             $boleh = match ($store->metode_serah) {
@@ -248,18 +305,6 @@ class CheckoutController extends Controller
             $metodePerToko[$storeId] = $dipilih;
             if ($dipilih === 'kirim') {
                 $adaKirim = true;
-                $kurirInfo = ShippingService::cariKurir($kurirInput[$storeId] ?? 'jne', (int) $storeItems->sum('jumlah'));
-                $kurirPerToko[$storeId] = [
-                    'kurir' => $kurirInfo['kode'],
-                    'layanan_kurir' => $kurirInfo['nama'] . ' (' . $kurirInfo['estimasi'] . ')',
-                    'ongkir' => $kurirInfo['tarif'],
-                ];
-            } else {
-                $kurirPerToko[$storeId] = [
-                    'kurir' => 'ambil',
-                    'layanan_kurir' => 'Ambil di Toko',
-                    'ongkir' => 0,
-                ];
             }
         }
 
@@ -267,15 +312,51 @@ class CheckoutController extends Controller
             'nama_penerima' => ['required', 'string', 'max:100'],
             'no_hp' => ['required', 'string', 'max:20', 'regex:/^[0-9\+\-\s]{8,20}$/'],
             'alamat' => [$adaKirim ? 'required' : 'nullable', 'string', $adaKirim ? 'min:10' : 'max:500', 'max:500'],
+            'patokan' => ['nullable', 'string', 'max:255'],
+            'latitude' => [$adaKirim ? 'required' : 'nullable', 'numeric', 'between:-90,90'],
+            'longitude' => [$adaKirim ? 'required' : 'nullable', 'numeric', 'between:-180,180'],
             'catatan' => ['nullable', 'string', 'max:500'],
         ], [
             'no_hp.regex' => 'Nomor HP hanya boleh berisi angka, spasi, tanda + atau -.',
             'alamat.required' => 'Alamat pengiriman wajib diisi untuk toko dengan metode dikirim.',
             'alamat.min' => 'Alamat pengiriman terlalu pendek, minimal 10 karakter.',
+            'latitude.required' => 'Silakan tentukan titik lokasi Anda di peta untuk menghitung ongkos kirim.',
+            'longitude.required' => 'Silakan tentukan titik lokasi Anda di peta untuk menghitung ongkos kirim.',
         ]);
 
+        $buyerLat = isset($data['latitude']) ? (float) $data['latitude'] : null;
+        $buyerLng = isset($data['longitude']) ? (float) $data['longitude'] : null;
+        $kurirPerToko = [];
+
+        foreach ($perToko as $storeId => $storeItems) {
+            $store = $storeItems->first()->plant->store;
+            if ($metodePerToko[$storeId] === 'kirim') {
+                $shipping = ShippingService::daftarKurirUntukToko($store, (int) $storeItems->sum('jumlah'), $buyerLat, $buyerLng);
+                $kurirDipilih = $kurirInput[$storeId] ?? 'jne';
+                $kurirInfo = $shipping['kurir'][$kurirDipilih] ?? $shipping['kurir']['jne'];
+
+                if (empty($kurirInfo['available'])) {
+                    return back()->with('error', $store->nama_toko . ': ' . ($kurirInfo['reason'] ?? 'Kurir tidak tersedia untuk jarak Anda.'))->withInput();
+                }
+
+                $kurirPerToko[$storeId] = [
+                    'kurir' => $kurirInfo['kode'],
+                    'layanan_kurir' => $kurirInfo['nama'] . ' (' . $kurirInfo['estimasi'] . ')',
+                    'ongkir' => $kurirInfo['tarif'],
+                    'jarak_km' => $shipping['jarak_km'],
+                ];
+            } else {
+                $kurirPerToko[$storeId] = [
+                    'kurir' => 'ambil',
+                    'layanan_kurir' => 'Ambil di Toko',
+                    'ongkir' => 0,
+                    'jarak_km' => null,
+                ];
+            }
+        }
+
         try {
-            $orders = DB::transaction(function () use ($perToko, $items, $data, $metodePerToko, $kurirPerToko) {
+            $orders = DB::transaction(function () use ($perToko, $items, $data, $metodePerToko, $kurirPerToko, $buyerLat, $buyerLng) {
                 foreach ($items as $item) {
                     $plant = Plant::whereKey($item->plant_id)->lockForUpdate()->first();
 
@@ -306,11 +387,15 @@ class CheckoutController extends Controller
                         'nama_penerima' => $data['nama_penerima'],
                         'no_hp' => $data['no_hp'],
                         'alamat' => $alamatFinal,
+                        'patokan' => $data['patokan'] ?? null,
+                        'latitude' => $buyerLat,
+                        'longitude' => $buyerLng,
                         'metode_serah' => $metode,
                         'metode_pembayaran' => 'midtrans',
                         'kurir' => $shippingInfo['kurir'],
                         'layanan_kurir' => $shippingInfo['layanan_kurir'],
                         'ongkir' => $shippingInfo['ongkir'],
+                        'jarak_km' => $shippingInfo['jarak_km'],
                         'catatan' => $data['catatan'] ?? null,
                         'total_harga' => $storeTotal,
                         'status' => 'baru',
@@ -345,6 +430,9 @@ class CheckoutController extends Controller
         $updateProfil = ['no_hp' => $data['no_hp']];
         if ($adaKirim && ! empty($data['alamat'])) {
             $updateProfil['alamat'] = $data['alamat'];
+            $updateProfil['patokan'] = $data['patokan'] ?? null;
+            $updateProfil['latitude'] = $buyerLat;
+            $updateProfil['longitude'] = $buyerLng;
         }
         auth()->user()->update($updateProfil);
 
@@ -367,6 +455,33 @@ class CheckoutController extends Controller
         return redirect()
             ->route('orders.show', $firstOrder)
             ->with('success', $orders->count() . ' pesanan berhasil dibuat. Silakan selesaikan pembayaran.');
+    }
+
+    /**
+     * API JSON untuk menghitung jarak & ongkir kurir secara real-time saat pin peta berubah.
+     */
+    public function quoteShipping(Request $request)
+    {
+        $data = $request->validate([
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'stores' => ['required', 'array', 'min:1'],
+            'stores.*.id' => ['required', 'integer', 'exists:stores,id'],
+            'stores.*.qty' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $lat = (float) $data['latitude'];
+        $lng = (float) $data['longitude'];
+        $result = [];
+
+        foreach ($data['stores'] as $row) {
+            $store = Store::find($row['id']);
+            if ($store) {
+                $result[$store->id] = ShippingService::daftarKurirUntukToko($store, (int) $row['qty'], $lat, $lng);
+            }
+        }
+
+        return response()->json(['stores' => $result]);
     }
 
     /**

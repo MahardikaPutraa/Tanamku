@@ -110,8 +110,19 @@ class AuthController extends Controller
                 ->with('success', 'Akun penjual berhasil dibuat! Lengkapi profil toko Anda. Jangan lupa verifikasi email akun Anda.');
         }
 
-        return redirect()->route('plants.index')
-            ->with('success', 'Akun berhasil dibuat! Selamat datang di TanamKu, ' . $user->name . '. Silakan verifikasi email Anda.');
+        // Buyer wajib verifikasi email terlebih dahulu setelah mendaftar
+        $otp = (string) mt_rand(100000, 999999);
+        session(['email_otp' => $otp]);
+
+        try {
+            Mail::to($user->email)->send(new OtpVerifikasiEmail($otp, $user->name, 'verifikasi_email'));
+            $msg = "Akun berhasil dibuat! Kode verifikasi telah dikirim ke {$user->email}. Silakan verifikasi email Anda terlebih dahulu.";
+        } catch (\Throwable $e) {
+            Log::error('[Email OTP] Gagal kirim email saat register: ' . $e->getMessage());
+            $msg = 'Akun berhasil dibuat! Silakan klik "Kirim Kode Verifikasi" untuk memverifikasi email Anda.';
+        }
+
+        return redirect()->route('verification.notice')->with('info', $msg);
     }
 
     /**
@@ -260,6 +271,11 @@ class AuthController extends Controller
         ])->save();
 
         session()->forget('email_otp');
+
+        if ($user->isBuyer() && ! $user->hasCompletedAddress()) {
+            return redirect()->route('profile.address')
+                ->with('success', 'Email berhasil diverifikasi! Sekarang lengkapi alamat dan titik lokasi Anda di peta.');
+        }
 
         return redirect()->route('verification.notice')
             ->with('success', 'Selamat! Email Anda berhasil diverifikasi. Akun Anda kini berstatus Verified.');

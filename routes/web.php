@@ -15,6 +15,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PlantController;
+use App\Http\Controllers\ProfileAddressController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Seller\DashboardController as SellerDashboardController;
 use App\Http\Controllers\Seller\OrderController as SellerOrderController;
@@ -87,12 +88,17 @@ Route::middleware('auth')->group(function () {
     Route::post('/email/verifikasi/kirim', [AuthController::class, 'sendEmailVerificationOtp'])->name('verification.send');
     Route::post('/email/verifikasi/cek', [AuthController::class, 'verifyEmailOtp'])->name('verification.check');
 
+    // Profil Alamat & Titik Peta Pembeli
+    Route::get('/profil/alamat', [ProfileAddressController::class, 'edit'])->name('profile.address');
+    Route::post('/profil/alamat', [ProfileAddressController::class, 'update'])->name('profile.address.update');
+
     // ------------------------------------------------ Pembeli (buyer)
     Route::get('/keranjang', [CartController::class, 'index'])->name('carts.index');
     Route::post('/keranjang/{plant:slug}', [CartController::class, 'store'])->name('carts.store');
     Route::patch('/keranjang/{cartItem}', [CartController::class, 'update'])->name('carts.update');
     Route::delete('/keranjang/{cartItem}', [CartController::class, 'destroy'])->name('carts.destroy');
 
+    Route::post('/checkout/cek-ongkir', [CheckoutController::class, 'quoteShipping'])->name('checkout.shipping.quote');
     Route::get('/checkout', [CheckoutController::class, 'createMulti'])->name('checkout.multi');
     Route::post('/checkout', [CheckoutController::class, 'storeMulti'])->middleware('throttle:15,1')->name('checkout.multi.store');
     Route::get('/checkout/{store:slug}', [CheckoutController::class, 'create'])->name('checkout.create');

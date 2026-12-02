@@ -8,6 +8,7 @@
     if ($u) {
         if ($u->isBuyer()) {
             $tautan[] = ['Pesanan Saya', route('orders.mine'), 'orders.mine'];
+            $tautan[] = ['Alamat', route('profile.address'), 'profile.address'];
             $tautan[] = ['Chat', route('chat.index'), 'chat.*'];
         } elseif ($u->isSeller()) {
             $tautan[] = ['Dashboard', route('seller.dashboard'), 'seller.dashboard'];

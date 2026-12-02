@@ -20,6 +20,8 @@ class Store extends Model
         'no_wa',
         'alamat',
         'kota',
+        'latitude',
+        'longitude',
         'deskripsi',
         'logo',
         'metode_serah',

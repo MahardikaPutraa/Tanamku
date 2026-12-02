@@ -405,6 +405,17 @@
                             <div class="pt-2 border-t border-slate-100">
                                 <dt class="text-slate-400 font-medium">Alamat Tujuan Pengiriman:</dt>
                                 <dd class="mt-1 text-slate-900 leading-relaxed font-medium">{{ $order->alamat }}</dd>
+                                @if ($order->patokan)
+                                    <dd class="mt-1 text-[11px] text-slate-600">Patokan: <span class="font-semibold">{{ $order->patokan }}</span></dd>
+                                @endif
+                                @if ($order->latitude && $order->longitude)
+                                    <dd class="mt-1">
+                                        <a href="https://maps.google.com/?q={{ $order->latitude }},{{ $order->longitude }}" target="_blank" rel="noopener"
+                                           class="text-[11px] font-bold text-primary hover:underline">
+                                            📍 Lihat Titik di Google Maps →
+                                        </a>
+                                    </dd>
+                                @endif
                             </div>
                         @endif
                         @if ($order->catatan)
