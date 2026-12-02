@@ -33,8 +33,17 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between gap-4 h-16 sm:h-20">
 
-            {{-- Brand Logo --}}
-            <div class="flex items-center gap-3 shrink-0">
+            {{-- Brand Logo & Back Button (Mobile Katalog/Detail) --}}
+            <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                @if (request()->routeIs('plants.*'))
+                    <a href="{{ request()->routeIs('plants.show') ? route('plants.index') : route('home') }}"
+                       class="md:hidden p-2 -ml-1 rounded-xl text-slate-700 hover:text-primary hover:bg-slate-100 active:scale-95 transition-all"
+                       aria-label="Kembali ke Beranda" title="Kembali">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </a>
+                @endif
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
                     <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-emerald-700 flex items-center justify-center text-white shadow-md shadow-primary/25 group-hover:scale-105 group-hover:rotate-3 transition-transform">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
