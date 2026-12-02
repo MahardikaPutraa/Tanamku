@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Services\WhatsAppMessage;
+use App\Services\MidtransService;
 
 class OrderController extends Controller
 {
@@ -23,7 +23,7 @@ class OrderController extends Controller
     /**
      * Detail pesanan + tautan WhatsApp ke penjual.
      */
-    public function show(Order $order)
+    public function show(Order $order, MidtransService $midtrans)
     {
         $user = auth()->user();
 
@@ -34,13 +34,25 @@ class OrderController extends Controller
         abort_if(! $boleh, 403);
 
         $order->load(['store', 'items.plant', 'buyer']);
-
-        $waUrl = WhatsAppMessage::url($order);
-        $waPesan = WhatsAppMessage::untukOrder($order);
-
         $order->loadMissing(['reviews']);
 
-        return view('orders.show', compact('order', 'waUrl', 'waPesan'));
+        $midtransSiap = $midtrans->isConfigured();
+        $midtransClientKey = $midtrans->clientKey();
+        $midtransSnapUrl = $midtrans->snapJsUrl();
+
+        $groupedOrders = ! empty($order->midtrans_order_id)
+            ? Order::with(['store', 'items.plant'])->where('midtrans_order_id', $order->midtrans_order_id)->orderBy('id')->get()
+            : collect([$order]);
+        $groupedTotal = $groupedOrders->sum('total_harga');
+
+        return view('orders.show', compact(
+            'order',
+            'midtransSiap',
+            'midtransClientKey',
+            'midtransSnapUrl',
+            'groupedOrders',
+            'groupedTotal'
+        ));
     }
 
     /**
@@ -52,8 +64,8 @@ class OrderController extends Controller
 
         abort_if($order->buyer_id !== $user->id, 403, 'Hanya pembeli yang dapat menyelesaikan pesanan ini.');
 
-        if ($order->status !== 'diproses') {
-            return back()->with('error', 'Hanya pesanan yang sedang diproses yang dapat dikonfirmasi selesai.');
+        if (! in_array($order->status, ['diproses', 'dikirim'], true)) {
+            return back()->with('error', 'Hanya pesanan yang sedang diproses atau dikirim yang dapat dikonfirmasi selesai.');
         }
 
         $order->update(['status' => 'selesai']);

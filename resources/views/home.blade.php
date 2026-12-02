@@ -34,7 +34,7 @@
                     </h1>
 
                     <p class="mt-3 sm:mt-4 text-xs sm:text-base text-emerald-100/90 max-w-xl leading-relaxed font-medium">
-                        Temukan koleksi monstera, aglaonema, sukulen & kaktus pilihan terbaik. Pesan langsung via WhatsApp penjual tanpa perantara dengan packing bergaransi aman.
+                        Temukan koleksi monstera, aglaonema, sukulen &amp; kaktus pilihan terbaik. Pesan dan bayar aman langsung di TanamKu dengan packing bergaransi aman.
                     </p>
                 </div>
 
@@ -91,18 +91,18 @@
 
             {{-- 2 PROMO SIDE-CARDS (Right 4 Cols - Tokopedia/Shopee style) --}}
             <div class="lg:col-span-4 flex flex-col gap-5">
-                {{-- Promo Card 1: WhatsApp Instant Checkout (GSAP Floating) --}}
+                {{-- Promo Card 1: Midtrans Instant Checkout (GSAP Floating) --}}
                 <div class="hero-float-1 flex-1 bg-gradient-to-br from-emerald-500/10 via-white to-slate-50 rounded-3xl border border-emerald-200/80 p-6 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between">
                             <span class="px-3 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 uppercase tracking-wider">
-                                💬 WhatsApp Chat
+                                💳 Pembayaran Aman
                             </span>
-                            <span class="text-2xl">📱</span>
+                            <span class="text-2xl">🛡️</span>
                         </div>
-                        <h3 class="mt-3 text-base font-extrabold text-slate-900 tracking-tight">Pesan Langsung Tanpa Ribet</h3>
+                        <h3 class="mt-3 text-base font-extrabold text-slate-900 tracking-tight">Bayar Mudah di TanamKu</h3>
                         <p class="mt-1 text-xs text-slate-600 leading-relaxed font-medium">
-                            Pilih tanaman, klik WhatsApp, dan rincian pesanan otomatis terisi rapi siap dikirim ke penjual.
+                            Pilih tanaman, checkout, dan bayar langsung via QRIS, Virtual Account, atau E-Wallet tanpa keluar aplikasi.
                         </p>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-primary">
@@ -158,7 +158,7 @@
                     </span>
                     <span class="text-slate-600">✦</span>
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="text-sky-300 font-bold">💬 Pesan via WhatsApp:</span> Format pesanan otomatis terisi rapi siap dikirim langsung ke penjual.
+                        <span class="text-sky-300 font-bold">💳 Pembayaran Aman:</span> Dukung QRIS, Virtual Account &amp; E-Wallet langsung di dalam TanamKu.
                     </span>
                     <span class="text-slate-600">✦</span>
                     <span class="inline-flex items-center gap-1.5">
@@ -181,7 +181,7 @@
                     </span>
                     <span class="text-slate-600">✦</span>
                     <span class="inline-flex items-center gap-1.5">
-                        <span class="text-sky-300 font-bold">💬 Pesan via WhatsApp:</span> Format pesanan otomatis terisi rapi siap dikirim langsung ke penjual.
+                        <span class="text-sky-300 font-bold">💳 Pembayaran Aman:</span> Dukung QRIS, Virtual Account &amp; E-Wallet langsung di dalam TanamKu.
                     </span>
                     <span class="text-slate-600">✦</span>
                     <span class="inline-flex items-center gap-1.5">
@@ -252,7 +252,7 @@
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 border-b border-slate-200/80">
         <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             {{-- Pilar 1 --}}
-            <div class="card-lift flex items-center gap-2.5 sm:gap-3.5 p-3 sm:p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-emerald-50/70 hover:border-emerald-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group">
+            <a href="{{ route('plants.index') }}" class="card-lift cursor-pointer select-none flex items-center gap-2.5 sm:gap-3.5 p-3 sm:p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-emerald-50/70 hover:border-emerald-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group">
                 <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-emerald-50 text-primary flex items-center justify-center shrink-0 shadow-2xs border border-emerald-100 group-hover:scale-110 group-hover:bg-primary group-hover:border-primary group-hover:text-white transition-all duration-200">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
@@ -260,21 +260,21 @@
                     <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-primary transition-colors truncate">Tanaman Terkurasi</h4>
                     <p class="text-[10px] sm:text-xs text-slate-500 font-medium mt-0.5 line-clamp-1 sm:line-clamp-none">Sehat & siap pajang dari penjual lokal</p>
                 </div>
-            </div>
+            </a>
 
             {{-- Pilar 2 --}}
-            <div class="card-lift flex items-center gap-2.5 sm:gap-3.5 p-3 sm:p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-emerald-50/70 hover:border-emerald-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group">
+            <a href="#cara-pesan" class="card-lift cursor-pointer select-none flex items-center gap-2.5 sm:gap-3.5 p-3 sm:p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-emerald-50/70 hover:border-emerald-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group">
                 <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 shadow-2xs border border-emerald-100 group-hover:scale-110 group-hover:bg-emerald-600 group-hover:border-emerald-600 group-hover:text-white transition-all duration-200">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2z"/></svg>
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
                 </div>
                 <div class="min-w-0">
-                    <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors truncate">Pesan via WhatsApp</h4>
-                    <p class="text-[10px] sm:text-xs text-slate-500 font-medium mt-0.5 line-clamp-1 sm:line-clamp-none">Format pesan rapi langsung ke penjual</p>
+                    <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors truncate">Pembayaran Terverifikasi</h4>
+                    <p class="text-[10px] sm:text-xs text-slate-500 font-medium mt-0.5 line-clamp-1 sm:line-clamp-none">QRIS, Virtual Account &amp; E-Wallet aman</p>
                 </div>
-            </div>
+            </a>
 
             {{-- Pilar 3 --}}
-            <div class="card-lift flex items-center gap-2.5 sm:gap-3.5 p-3 sm:p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-amber-50/70 hover:border-amber-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group">
+            <a href="#toko-mitra" class="card-lift cursor-pointer select-none flex items-center gap-2.5 sm:gap-3.5 p-3 sm:p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-amber-50/70 hover:border-amber-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group">
                 <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 shadow-2xs border border-amber-100 group-hover:scale-110 group-hover:bg-amber-600 group-hover:border-amber-600 group-hover:text-white transition-all duration-200">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 </div>
@@ -282,10 +282,10 @@
                     <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-amber-700 transition-colors truncate">Penjual Berbagai Kota</h4>
                     <p class="text-[10px] sm:text-xs text-slate-500 font-medium mt-0.5 line-clamp-1 sm:line-clamp-none">Pilih toko terdekat agar tanaman segar</p>
                 </div>
-            </div>
+            </a>
 
             {{-- Pilar 4 --}}
-            <div class="card-lift flex items-center gap-2.5 sm:gap-3.5 p-3 sm:p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-sky-50/70 hover:border-sky-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group">
+            <a href="{{ route('plants.index') }}" class="card-lift cursor-pointer select-none flex items-center gap-2.5 sm:gap-3.5 p-3 sm:p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-sky-50/70 hover:border-sky-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group">
                 <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 shadow-2xs border border-sky-100 group-hover:scale-110 group-hover:bg-sky-600 group-hover:border-sky-600 group-hover:text-white transition-all duration-200">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                 </div>
@@ -293,7 +293,7 @@
                     <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-sky-700 transition-colors truncate">Panduan Rawat Lengkap</h4>
                     <p class="text-[10px] sm:text-xs text-slate-500 font-medium mt-0.5 line-clamp-1 sm:line-clamp-none">Tips media tanam, siram & cahaya</p>
                 </div>
-            </div>
+            </a>
         </div>
     </section>
 
@@ -382,7 +382,7 @@
 
     {{-- TOKO MITRA PILIHAN --}}
     @if ($tokoAktif->isNotEmpty())
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <section id="toko-mitra" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
             <div class="mb-8">
                 <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 mb-2">
                     Mitra Terpercaya
@@ -429,7 +429,7 @@
     @endif
 
     {{-- CARA KERJA MARKETPLACE --}}
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    <section id="cara-pesan" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <div class="rounded-3xl bg-gradient-to-br from-primary-light via-emerald-50/60 to-accent-light/40 border border-primary/20 px-6 sm:px-10 py-12 sm:py-14 shadow-xs">
             <div class="text-center max-w-xl mx-auto">
                 <span class="inline-block text-xs font-bold uppercase tracking-wider text-primary bg-white px-3.5 py-1 rounded-full border border-primary/20 mb-3 shadow-2xs">Mudah & Aman</span>
@@ -440,8 +440,8 @@
             <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
                 @foreach ([
                     ['1', 'Pilih Tanaman Hias', 'Jelajahi katalog, periksa tips perawatan, dan masukkan produk tanaman ke keranjang belanja.'],
-                    ['2', 'Konfirmasi Pesanan', 'Tentukan metode ambil di toko atau kirim kurir. Format draf pesan WhatsApp dibuat otomatis oleh sistem.'],
-                    ['3', 'Lanjut via WhatsApp', 'Diskusikan detail tanaman hidup, cara packing khusus, dan pengiriman langsung dengan penjual.'],
+                    ['2', 'Checkout & Bayar Aman', 'Tentukan metode ambil di toko atau kirim kurir, lalu bayar aman via QRIS, Virtual Account, atau E-Wallet.'],
+                    ['3', 'Pantau Pesanan di TanamKu', 'Penjual memproses & mengirim tanaman. Konfirmasi pesanan diterima dan beri ulasan langsung di web.'],
                 ] as $langkah)
                     <div class="bg-white rounded-2xl border border-slate-200/80 p-6 hover:-translate-y-1 hover:shadow-lg transition-all duration-300 group shadow-xs">
                         <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-emerald-700 text-white text-base font-black flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300 shadow-sm shadow-primary/30">

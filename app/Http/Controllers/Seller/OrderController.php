@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Seller;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\ShippingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -13,8 +14,9 @@ class OrderController extends Controller
      * Alur status yang diizinkan.
      */
     private const ALUR = [
-        'baru' => ['diproses', 'batal'],
-        'diproses' => ['selesai', 'batal'],
+        'baru' => ['diproses', 'dikirim', 'batal'],
+        'diproses' => ['dikirim', 'selesai', 'batal'],
+        'dikirim' => ['selesai', 'batal'],
         'selesai' => [],
         'batal' => [],
     ];
@@ -51,7 +53,8 @@ class OrderController extends Controller
         abort_if(! $store || $order->store_id !== $store->id, 403);
 
         $data = $request->validate([
-            'status' => ['required', 'in:baru,diproses,selesai,batal'],
+            'status' => ['required', 'in:baru,diproses,dikirim,selesai,batal'],
+            'no_resi' => ['nullable', 'string', 'max:100'],
         ]);
 
         $boleh = self::ALUR[$order->status] ?? [];
@@ -67,7 +70,19 @@ class OrderController extends Controller
                 }
             }
 
-            $order->update(['status' => $data['status']]);
+            $updates = ['status' => $data['status']];
+
+            if ($data['status'] === 'dikirim') {
+                $updates['dikirim_at'] = $order->dikirim_at ?? now();
+                if ($order->metode_serah === 'kirim') {
+                    $resiInput = trim((string) ($data['no_resi'] ?? ''));
+                    $updates['no_resi'] = $resiInput !== ''
+                        ? $resiInput
+                        : ($order->no_resi ?: ShippingService::generateResi($order));
+                }
+            }
+
+            $order->update($updates);
         });
 
         return back()->with('success', 'Status pesanan ' . $order->kode_pesanan . ' diubah menjadi "' . $order->status_label . '".');

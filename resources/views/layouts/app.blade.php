@@ -186,9 +186,6 @@
     @stack('styles')
 </head>
 <body class="min-h-full flex flex-col bg-surface text-dark antialiased">
-    <!-- Top Scroll Progress Indicator (GSAP Motion) -->
-    <div id="scroll-progress-bar" class="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-emerald-500 via-teal-400 to-accent z-[60] origin-left scale-x-0 pointer-events-none"></div>
-
     <!-- Navbar (panel admin memakai sidebar sendiri, tanpa navbar atas) -->
     @unless (request()->routeIs('admin.*'))
         @include('partials.navbar')
@@ -310,27 +307,6 @@
 
             // 2. GSAP MOTION ENHANCEMENTS (Visible, dynamic, zero layout breaking)
             if (typeof gsap !== 'undefined') {
-                // Reading Progress Bar at the top of viewport (Synced with scroll)
-                const progressBar = document.getElementById('scroll-progress-bar');
-                if (progressBar) {
-                    const updateProgress = () => {
-                        const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
-                        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-                        const progress = height > 0 ? (winScroll / height) : 0;
-                        gsap.to(progressBar, {
-                            scaleX: progress,
-                            duration: 0.1,
-                            ease: 'none',
-                            overwrite: 'auto'
-                        });
-                    };
-                    if (lenis) {
-                        lenis.on('scroll', updateProgress);
-                    } else {
-                        window.addEventListener('scroll', updateProgress, { passive: true });
-                    }
-                }
-
                 // Smooth Header elevation & glassmorphism on scroll
                 const headerEl = document.querySelector('header');
                 if (headerEl) {
@@ -424,6 +400,117 @@
             }
         });
     </script>
+
+    {{-- Toast Notifikasi & AJAX Add to Cart (tanpa reload halaman) --}}
+    <div id="cart-toast" class="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-[70] hidden max-w-xs sm:max-w-sm rounded-2xl px-4 py-3 text-xs font-bold shadow-xl border transition-all duration-200"></div>
+
+    <script>
+        (function () {
+            let toastTimer = null;
+            function showCartToast(message, isError) {
+                const toast = document.getElementById('cart-toast');
+                if (!toast) return;
+                toast.textContent = message;
+                toast.className = 'fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-[70] max-w-xs sm:max-w-sm rounded-2xl px-4 py-3 text-xs font-bold shadow-xl border transition-all duration-200 ' +
+                    (isError
+                        ? 'bg-rose-600 text-white border-rose-700'
+                        : 'bg-slate-900 text-white border-slate-800');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 2800);
+            }
+
+            document.addEventListener('submit', async function (e) {
+                const form = e.target;
+                if (!form.classList || !form.classList.contains('js-add-to-cart-form')) return;
+
+                // Jika tombol "Beli Sekarang" ditekan, biarkan submit normal agar redirect ke checkout
+                if (e.submitter && e.submitter.name === 'beli_sekarang') return;
+
+                e.preventDefault();
+                const btn = e.submitter || form.querySelector('button[type="submit"]');
+                const originalHtml = btn ? btn.innerHTML : '';
+                if (btn) btn.disabled = true;
+
+                try {
+                    const res = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: new FormData(form),
+                    });
+
+                    if (res.status === 401) {
+                        window.location.href = @json(route('login'));
+                        return;
+                    }
+
+                    const data = await res.json();
+                    if (!res.ok || !data.ok) {
+                        showCartToast(data.message || 'Gagal menambahkan ke keranjang.', true);
+                    } else {
+                        const badge = document.getElementById('navbar-cart-badge');
+                        if (badge && typeof data.cart_count !== 'undefined') {
+                            badge.textContent = data.cart_count;
+                            badge.classList.toggle('hidden', data.cart_count <= 0);
+                        }
+                        showCartToast('✓ ' + (data.message || 'Ditambahkan ke keranjang.'), false);
+                        if (btn) {
+                            btn.innerHTML = '<span>✓ Ditambahkan</span>';
+                            setTimeout(() => {
+                                btn.innerHTML = originalHtml;
+                                btn.disabled = false;
+                            }, 1200);
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    showCartToast('Terjadi kesalahan koneksi. Coba lagi.', true);
+                }
+
+                if (btn) {
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                }
+            });
+
+            // Intercept tombol Chat di halaman tanaman / toko agar membuka widget kanan bawah
+            document.addEventListener('submit', async function (e) {
+                const form = e.target;
+                if (!form.classList || !form.classList.contains('js-start-chat-form')) return;
+                if (!window.TanamKuChatWidget) return;
+
+                e.preventDefault();
+                try {
+                    const res = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: new FormData(form),
+                    });
+                    if (res.status === 401) {
+                        window.location.href = @json(route('login'));
+                        return;
+                    }
+                    const data = await res.json();
+                    if (res.ok && data.ok && data.conversation_id) {
+                        window.TanamKuChatWidget.openConversation(data.conversation_id);
+                    } else {
+                        showCartToast(data.message || 'Gagal membuka chat.', true);
+                    }
+                } catch (err) {
+                    showCartToast('Gagal membuka chat.', true);
+                }
+            });
+        })();
+    </script>
+
+    @include('partials.chat-widget')
 
     @stack('scripts')
 </body>

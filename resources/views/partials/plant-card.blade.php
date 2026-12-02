@@ -1,8 +1,8 @@
 @props(['plant'])
 
 <div class="group bg-white rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-xl hover:border-emerald-500/50 hover:-translate-y-1.5 transition-all duration-300 flex flex-col overflow-hidden relative">
-    {{-- Gambar Produk --}}
-    <div class="relative w-full aspect-square bg-slate-50 overflow-hidden">
+    {{-- Gambar Produk (klik langsung buka detail tanaman) --}}
+    <a href="{{ route('plants.show', $plant) }}" class="block relative w-full aspect-square bg-slate-50 overflow-hidden">
         @if ($plant->foto_url)
             <img src="{{ $plant->foto_url }}" alt="{{ $plant->nama }}"
                  class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500 ease-out" loading="lazy">
@@ -45,7 +45,7 @@
                 </span>
             </div>
         @endif
-    </div>
+    </a>
 
     {{-- Detail Informasi Produk --}}
     <div class="p-3.5 sm:p-4 flex flex-col flex-grow justify-between bg-white">
@@ -94,10 +94,27 @@
                 <span class="text-sm sm:text-base font-black text-slate-900 truncate block mt-0.5 tracking-tight">{{ $plant->harga_rupiah }}</span>
             </div>
 
-            <a href="{{ route('plants.show', $plant) }}"
-               class="inline-flex items-center justify-center px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold shrink-0 transition-all active:scale-95 {{ $plant->stok <= 0 ? 'bg-slate-100 text-slate-400 cursor-not-allowed pointer-events-none' : 'bg-primary text-white hover:bg-primary-hover shadow-xs hover:shadow-md shadow-primary/20' }}">
-                {{ $plant->stok <= 0 ? 'Habis' : 'Lihat' }}
-            </a>
+            @if ($plant->stok <= 0)
+                <span class="inline-flex items-center justify-center px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold shrink-0 bg-slate-100 text-slate-400 cursor-not-allowed">
+                    Habis
+                </span>
+            @elseif (auth()->check() && ! auth()->user()->isBuyer())
+                <a href="{{ route('plants.show', $plant) }}"
+                   class="inline-flex items-center justify-center px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold shrink-0 transition-all active:scale-95 bg-slate-100 text-slate-700 hover:bg-slate-200">
+                    Detail
+                </a>
+            @else
+                <form method="POST" action="{{ route('carts.store', $plant) }}" class="js-add-to-cart-form shrink-0">
+                    @csrf
+                    <button type="submit" title="Tambah ke Keranjang"
+                            class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all active:scale-95 bg-primary text-white hover:bg-primary-hover shadow-xs hover:shadow-md shadow-primary/20">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        <span>+ Keranjang</span>
+                    </button>
+                </form>
+            @endif
         </div>
     </div>
 </div>

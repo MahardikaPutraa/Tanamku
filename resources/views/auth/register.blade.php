@@ -34,7 +34,7 @@
                                         <span>🛍️</span>
                                         <span>Pembeli</span>
                                     </div>
-                                    <div class="mt-1 text-[11px] text-slate-500 leading-snug">Jelajahi tanaman, checkout langsung ke WhatsApp penjual.</div>
+                                    <div class="mt-1 text-[11px] text-slate-500 leading-snug">Jelajahi tanaman, checkout &amp; bayar aman di TanamKu.</div>
                                 </div>
                             </label>
 

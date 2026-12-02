@@ -4,8 +4,9 @@
 
 @php
     $alur = [
-        'baru' => ['diproses', 'batal'],
-        'diproses' => ['selesai', 'batal'],
+        'baru' => ['diproses', 'dikirim', 'batal'],
+        'diproses' => ['dikirim', 'selesai', 'batal'],
+        'dikirim' => ['selesai', 'batal'],
         'selesai' => [],
         'batal' => [],
     ];
@@ -39,7 +40,7 @@
                    class="px-4 py-2 rounded-xl text-xs font-bold border transition-all {{ ! request('status') ? 'bg-primary text-white border-primary shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300' }}">
                     Semua ({{ $hitung->sum() }})
                 </a>
-                @foreach (['baru', 'diproses', 'selesai', 'batal'] as $status)
+                @foreach (['baru', 'diproses', 'dikirim', 'selesai', 'batal'] as $status)
                     <a href="{{ route('seller.orders.index', ['status' => $status]) }}"
                        class="px-4 py-2 rounded-xl text-xs font-bold border transition-all {{ request('status') === $status ? 'bg-primary text-white border-primary shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300' }}">
                         {{ ucfirst($status) }} ({{ $hitung[$status] ?? 0 }})
@@ -79,29 +80,52 @@
                                         @foreach ($order->items as $item)
                                             <p class="text-xs font-medium text-slate-800">{{ $item->jumlah }}× {{ $item->nama_produk }}</p>
                                         @endforeach
+                                        @if ($order->layanan_kurir)
+                                            <p class="text-[11px] text-primary font-semibold mt-1">🚚 {{ $order->layanan_kurir }}</p>
+                                        @endif
+                                        @if ($order->no_resi)
+                                            <p class="text-[11px] text-slate-500 font-mono">Resi: {{ $order->no_resi }}</p>
+                                        @endif
                                     </td>
-                                    <td class="px-5 py-3.5 text-right font-extrabold text-slate-900 whitespace-nowrap">{{ $order->total_harga_rupiah }}</td>
+                                    <td class="px-5 py-3.5 text-right font-extrabold text-slate-900 whitespace-nowrap">
+                                        {{ $order->total_harga_rupiah }}
+                                        @if ((float) $order->ongkir > 0)
+                                            <span class="block text-[10px] font-medium text-slate-400">termasuk ongkir {{ $order->ongkir_rupiah }}</span>
+                                        @endif
+                                    </td>
                                     <td class="px-5 py-3.5 text-center">
                                         <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $order->status_badge }}">{{ $order->status_label }}</span>
+                                        @if ($order->isMidtrans())
+                                            <span class="block mt-1 text-[10px] font-bold {{ $order->isPaid() ? 'text-emerald-700' : 'text-amber-700' }}">
+                                                {{ $order->payment_status_label }}
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="px-5 py-3.5">
                                         @php $lanjut = $alur[$order->status] ?? []; @endphp
                                         @if (empty($lanjut))
                                             <p class="text-[11px] font-semibold text-slate-400 text-right">Final</p>
                                         @else
-                                            <form method="POST" action="{{ route('seller.orders.status', $order) }}" class="flex items-center justify-end gap-2">
+                                            <form method="POST" action="{{ route('seller.orders.status', $order) }}" class="flex flex-col items-end gap-1.5">
                                                 @csrf
                                                 @method('PATCH')
-                                                <select name="status"
-                                                        class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-white text-slate-700 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition cursor-pointer">
-                                                    @foreach ($lanjut as $st)
-                                                        <option value="{{ $st }}">{{ ucfirst($st) }}</option>
-                                                    @endforeach
-                                                </select>
-                                                <button type="submit"
-                                                        class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-primary hover:bg-primary-hover shadow-2xs transition-all">
-                                                    Update
-                                                </button>
+                                                <div class="flex items-center justify-end gap-2">
+                                                    <select name="status"
+                                                            class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-white text-slate-700 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition cursor-pointer">
+                                                        @foreach ($lanjut as $st)
+                                                            <option value="{{ $st }}">{{ ucfirst($st) }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                    <button type="submit"
+                                                            class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-primary hover:bg-primary-hover shadow-2xs transition-all">
+                                                        Update
+                                                    </button>
+                                                </div>
+                                                @if ($order->metode_serah === 'kirim' && in_array('dikirim', $lanjut, true))
+                                                    <input type="text" name="no_resi" value="{{ $order->no_resi }}"
+                                                           placeholder="No. Resi (kosong = otomatis)"
+                                                           class="w-44 px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-mono bg-slate-50 focus:bg-white outline-none focus:border-primary">
+                                                @endif
                                             </form>
                                         @endif
                                     </td>

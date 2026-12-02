@@ -67,7 +67,7 @@
                     <div class="flex flex-col items-center gap-1 p-2">
                         <span class="text-lg">💬</span>
                         <span class="text-[11px] font-bold leading-tight">Foto Real-Time</span>
-                        <span class="text-[10px] text-slate-400">Via WhatsApp</span>
+                        <span class="text-[10px] text-slate-400">Sesuai Asli</span>
                     </div>
                 </div>
             </div>
@@ -187,7 +187,7 @@
                                     Stok saat ini sedang habis. Silakan periksa produk lain dari toko ini.
                                 </div>
                             @else
-                                <form method="POST" action="{{ route('carts.store', $plant) }}" class="space-y-4">
+                                <form method="POST" action="{{ route('carts.store', $plant) }}" class="js-add-to-cart-form space-y-4">
                                     @csrf
                                     <div>
                                         <div class="flex items-center justify-between mb-2">
@@ -200,7 +200,7 @@
                                         </div>
 
                                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                                            <div class="w-full sm:w-36 flex items-center border border-slate-200 rounded-xl overflow-hidden bg-slate-50 shadow-2xs">
+                                            <div class="w-full sm:w-36 flex items-center border border-slate-200 rounded-xl overflow-hidden bg-slate-50 shadow-2xs shrink-0">
                                                 <button type="button" onclick="const el = document.getElementById('jumlah'); if(el.value > 1) { el.value--; el.dispatchEvent(new Event('input')); }"
                                                         class="px-3.5 py-2.5 text-slate-600 hover:bg-slate-200 font-bold transition select-none">−</button>
                                                 <input type="number" id="jumlah" name="jumlah" value="1" min="1" max="{{ $plant->stok }}"
@@ -209,24 +209,46 @@
                                                         class="px-3.5 py-2.5 text-slate-600 hover:bg-slate-200 font-bold transition select-none">+</button>
                                             </div>
 
-                                            <button type="submit"
-                                                    class="flex-1 px-6 py-3 rounded-xl bg-primary text-white text-sm font-bold shadow-md hover:bg-primary-hover hover:shadow-lg active-press transition-all flex items-center justify-center gap-2">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
-                                                </svg>
-                                                Tambah ke Keranjang
-                                            </button>
+                                            <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                <button type="submit"
+                                                        class="px-4 py-3 rounded-xl border-2 border-primary bg-emerald-50/70 text-primary text-sm font-bold hover:bg-emerald-100/80 active-press transition-all flex items-center justify-center gap-2">
+                                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                                    </svg>
+                                                    <span>+ Keranjang</span>
+                                                </button>
+
+                                                <button type="submit" name="beli_sekarang" value="1"
+                                                        class="px-4 py-3 rounded-xl bg-primary text-white text-sm font-bold shadow-md hover:bg-primary-hover hover:shadow-lg active-press transition-all flex items-center justify-center gap-2">
+                                                    <span>Beli Sekarang</span>
+                                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </form>
 
                                 <p class="text-xs text-slate-500 flex items-center gap-1.5 pt-1">
-                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2z"/>
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                                     </svg>
-                                    Format pesanan dibuat otomatis dan dapat disepakati langsung via WhatsApp penjual.
+                                    Pembayaran diproses aman di dalam TanamKu via QRIS, Virtual Account &amp; E-Wallet.
                                 </p>
                             @endif
+
+                            {{-- Tombol Tanya Penjual selalu tampil untuk pembeli (termasuk saat stok habis) --}}
+                            <form method="POST" action="{{ route('chat.start', [$plant->store, 'plant' => $plant->slug]) }}" class="js-start-chat-form pt-2 border-t border-slate-100">
+                                @csrf
+                                <button type="submit"
+                                        class="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-primary/40 text-xs font-bold text-slate-700 hover:text-primary transition-all flex items-center justify-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                                    </svg>
+                                    <span>Chat &amp; Tanya Penjual Tentang Tanaman Ini</span>
+                                </button>
+                            </form>
                         @elseif (auth()->user()->isSeller())
                             <p class="text-sm text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                                 Anda sedang masuk dengan akun <strong>Penjual</strong>. Pemesanan produk dilakukan oleh akun Pembeli.
@@ -241,7 +263,7 @@
                             <p class="text-sm font-bold text-slate-900">Masuk untuk memesan tanaman ini</p>
                             <p class="mt-1 text-xs text-slate-500">Buat akun pembeli agar pesanan tercatat rapi dan bisa dilacak kapan saja.</p>
                             <div class="mt-4 flex flex-col sm:flex-row gap-2.5 justify-center">
-                                <a href="{{ route('login') }}" class="px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold hover:bg-primary-hover active-press transition-all shadow-sm">Masuk</a>
+                                <a href="{{ route('login') }}" class="px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold hover:bg-primary-hover active-press transition-all shadow-sm">Masuk untuk Pesan / Chat Penjual</a>
                                 <a href="{{ route('register') }}" class="px-6 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-800 hover:bg-slate-50 active-press transition-all">Daftar Akun Baru</a>
                             </div>
                         </div>

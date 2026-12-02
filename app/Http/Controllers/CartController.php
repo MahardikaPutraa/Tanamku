@@ -27,7 +27,7 @@ class CartController extends Controller
     }
 
     /**
-     * Tambah produk ke keranjang (menumpuk bila sudah ada).
+     * Tambah produk ke keranjang (menumpuk bila sudah ada) atau langsung checkout (Beli Sekarang).
      */
     public function store(Request $request, Plant $plant)
     {
@@ -38,9 +38,13 @@ class CartController extends Controller
         ]);
 
         $tambah = (int) ($data['jumlah'] ?? 1);
+        $beliSekarang = $request->boolean('beli_sekarang');
 
         if ($plant->stok < 1) {
-            return back()->with('error', 'Stok ' . $plant->nama . ' sedang habis.');
+            $msg = 'Stok ' . $plant->nama . ' sedang habis.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->with('error', $msg);
         }
 
         $item = CartItem::firstOrNew([
@@ -48,14 +52,36 @@ class CartController extends Controller
             'plant_id' => $plant->id,
         ]);
 
+        if ($beliSekarang) {
+            if ($tambah > $plant->stok) {
+                return back()->with('error', 'Stok ' . $plant->nama . ' tersisa ' . $plant->stok . ' unit.');
+            }
+
+            $item->jumlah = $tambah;
+            $item->save();
+
+            return redirect()->route('checkout.create', $plant->store);
+        }
+
         $jumlahBaru = ($item->exists ? $item->jumlah : 0) + $tambah;
 
         if ($jumlahBaru > $plant->stok) {
-            return back()->with('error', 'Stok ' . $plant->nama . ' tersisa ' . $plant->stok . ' unit.');
+            $msg = 'Stok ' . $plant->nama . ' tersisa ' . $plant->stok . ' unit.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->with('error', $msg);
         }
 
         $item->jumlah = $jumlahBaru;
         $item->save();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'message' => $plant->nama . ' ditambahkan ke keranjang.',
+                'cart_count' => auth()->user()->cartCount(),
+            ]);
+        }
 
         return back()->with('success', $plant->nama . ' ditambahkan ke keranjang.');
     }

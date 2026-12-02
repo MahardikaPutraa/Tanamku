@@ -14,7 +14,7 @@
 
         <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">Checkout ke {{ $store->nama_toko }}</h1>
         <p class="mt-1 text-sm text-gray-600">
-            Pesanan akan dicatat, lalu pesan WhatsApp dibuat otomatis untuk penjual.
+            Pesanan dicatat dan pembayaran diproses langsung secara aman di dalam sistem TanamKu.
         </p>
 
         @php
@@ -37,7 +37,7 @@
                 </div>
                 <div class="flex items-center gap-1.5 sm:gap-2 justify-center text-slate-400 font-medium">
                     <span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-100 flex items-center justify-center text-[10px] sm:text-xs shrink-0 font-semibold">3</span>
-                    <span class="truncate">3. WhatsApp</span>
+                    <span id="stepper-step3-text" class="truncate">3. Pembayaran</span>
                 </div>
             </div>
         </div>
@@ -47,6 +47,9 @@
             <div class="lg:col-span-3">
                 <form method="POST" action="{{ route('checkout.store', $store) }}" class="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-7 space-y-5 sm:space-y-6">
                     @csrf
+                    @foreach ($items as $item)
+                        <input type="hidden" name="items[]" value="{{ $item->id }}">
+                    @endforeach
 
                     {{-- PILIHAN METODE PENYERAHAN --}}
                     <div>
@@ -108,16 +111,8 @@
                                 <p class="text-xs text-slate-700 mt-1 leading-relaxed">{{ $store->alamat }}</p>
                                 <p class="text-xs font-semibold text-emerald-900 mt-1">Kota: {{ $store->kota }}</p>
 
-                                <div class="mt-3 pt-2.5 border-t border-emerald-200/70 flex flex-wrap items-center gap-3 text-xs text-slate-800">
-                                    <span class="inline-flex items-center gap-1.5 font-medium">
-                                        <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 24 24">
-                                            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2z"/>
-                                        </svg>
-                                        No. WhatsApp Toko: <strong class="text-emerald-950 font-mono">{{ $store->no_wa }}</strong>
-                                    </span>
-                                </div>
                                 <div class="mt-2.5 p-3 rounded-xl bg-white/90 border border-emerald-100 text-[11px] text-emerald-900 leading-snug">
-                                    📍 <strong>Panduan:</strong> Anda tidak perlu mengisi alamat rumah. Konfirmasi pesanan via WhatsApp dan sepakati waktu pengambilan langsung dengan penjual.
+                                    📍 <strong>Panduan:</strong> Anda tidak perlu mengisi alamat rumah. Selesaikan pembayaran di TanamKu dan pantau status pesanan hingga siap diambil di toko.
                                 </div>
                             </div>
                         </div>
@@ -163,6 +158,32 @@
                         @error('alamat')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                     </div>
 
+                    {{-- PILIHAN KURIR PENGIRIMAN (HANYA MUNCUL SAAT "DIKIRIM") --}}
+                    @php
+                        $defaultKurir = old('kurir', 'jne');
+                    @endphp
+                    <div id="field-kurir-pengiriman" class="{{ $isAmbilAwal ? 'hidden' : '' }}">
+                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">Pilih Kurir Pengiriman</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            @foreach ($opsiKurir as $kode => $k)
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="kurir" value="{{ $kode }}"
+                                           data-tarif="{{ $k['tarif'] }}"
+                                           class="js-kurir-radio peer sr-only"
+                                           @checked($defaultKurir === $kode)>
+                                    <div class="rounded-2xl border-2 border-slate-200 p-3.5 transition-all peer-checked:border-primary peer-checked:bg-emerald-50/50 peer-checked:shadow-2xs flex items-center justify-between gap-2">
+                                        <div>
+                                            <span class="block text-xs font-extrabold text-slate-900">{{ $k['nama'] }}</span>
+                                            <span class="block text-[11px] text-slate-500 mt-0.5">Estimasi {{ $k['estimasi'] }}</span>
+                                        </div>
+                                        <span class="text-xs font-black text-primary whitespace-nowrap">Rp {{ number_format($k['tarif'], 0, ',', '.') }}</span>
+                                    </div>
+                                </label>
+                            @endforeach
+                        </div>
+                        @error('kurir')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                    </div>
+
                     {{-- CATATAN --}}
                     <div>
                         <label for="catatan" class="block text-xs font-bold text-slate-700 mb-1.5">
@@ -173,9 +194,25 @@
                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none shadow-2xs">{{ old('catatan') }}</textarea>
                     </div>
 
+                    {{-- METODE PEMBAYARAN --}}
+                    <div>
+                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">Metode Pembayaran</span>
+                        <div class="rounded-2xl border-2 border-primary bg-emerald-50/50 p-4 flex items-center justify-between gap-3 shadow-2xs">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm font-bold text-slate-900">Pembayaran Aman via Midtrans</span>
+                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Terverifikasi</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600 mt-1">
+                                    QRIS, Virtual Account (BCA, BRI, BNI, Mandiri), GoPay, dan ShopeePay langsung di dalam TanamKu.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
                     <button type="submit" id="btn-submit-checkout"
                             class="w-full py-3.5 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow-md hover:bg-emerald-700 active-press transition-all flex items-center justify-center gap-2">
-                        <span>Buat Pesanan &amp; Lanjut ke WhatsApp</span>
+                        <span id="btn-submit-text">Buat Pesanan &amp; Bayar Sekarang</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                         </svg>
@@ -200,17 +237,32 @@
                         @endforeach
                     </div>
 
-                    <div class="mt-4 pt-4 border-t border-slate-200 flex items-center justify-between">
+                    <div class="mt-4 pt-4 border-t border-slate-100 space-y-2 text-xs">
+                        <div class="flex items-center justify-between text-slate-600">
+                            <span>Subtotal Produk</span>
+                            <span class="font-bold text-slate-900">Rp {{ number_format($total, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-slate-600">
+                            <span>Ongkos Kirim</span>
+                            <span id="summary-ongkir" class="font-bold text-slate-900">
+                                {{ $isAmbilAwal ? 'Gratis' : 'Rp ' . number_format($opsiKurir[$defaultKurir]['tarif'] ?? 15000, 0, ',', '.') }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 pt-3 border-t border-slate-200 flex items-center justify-between">
                         <span class="text-sm font-bold text-slate-700">Total Pembayaran</span>
-                        <span class="text-xl font-black text-primary">Rp {{ number_format($total, 0, ',', '.') }}</span>
+                        <span id="summary-total" class="text-xl font-black text-primary">
+                            Rp {{ number_format($total + ($isAmbilAwal ? 0 : ($opsiKurir[$defaultKurir]['tarif'] ?? 15000)), 0, ',', '.') }}
+                        </span>
                     </div>
 
                     {{-- KOTAK INFORMASI STATUS METODE DI RINGKASAN --}}
                     <div id="ringkasan-metode-info" class="mt-5 p-4 rounded-2xl bg-sky-50 border border-sky-200 text-[11px] text-sky-950 leading-relaxed">
                         @if ($isAmbilAwal)
-                            Pesanan akan <strong>diambil langsung</strong> di toko <strong>{{ $store->nama_toko }}</strong>. Koordinasikan jam pengambilan dengan penjual melalui WhatsApp.
+                            Pesanan akan <strong>diambil langsung</strong> di toko <strong>{{ $store->nama_toko }}</strong>. Pembayaran diproses aman melalui sistem TanamKu.
                         @else
-                            Pesanan dikirim ke WhatsApp <strong>{{ $store->nama_toko }}</strong>. Pembayaran dan pengiriman diatur langsung antara Anda dan penjual — TanamKu tidak memproses pembayaran.
+                            Pembayaran diproses aman melalui <strong>TanamKu (Midtrans)</strong>. Dana diteruskan ke penjual <strong>{{ $store->nama_toko }}</strong> setelah pesanan diproses.
                         @endif
                     </div>
                 </div>
@@ -225,18 +277,35 @@
         const radios = document.querySelectorAll('input[name="metode_serah"]');
         const boxToko = document.getElementById('box-alamat-toko');
         const fieldAlamat = document.getElementById('field-alamat-pengiriman');
+        const fieldKurir = document.getElementById('field-kurir-pengiriman');
         const inputAlamat = document.getElementById('alamat');
         const labelNama = document.getElementById('label-nama-penerima');
         const hintNama = document.getElementById('hint-nama-penerima');
         const stepperText = document.getElementById('stepper-step2-text');
         const inputCatatan = document.getElementById('catatan');
         const ringkasanInfo = document.getElementById('ringkasan-metode-info');
+        const summaryOngkir = document.getElementById('summary-ongkir');
+        const summaryTotal = document.getElementById('summary-total');
+        const subtotalProduk = {{ (float) $total }};
         const namaToko = @json($store->nama_toko);
+        const formatRupiah = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+
+        function updateTotals() {
+            const activeMetode = document.querySelector('input[name="metode_serah"]:checked')?.value || 'kirim';
+            let ongkir = 0;
+            if (activeMetode !== 'ambil') {
+                const activeKurir = document.querySelector('.js-kurir-radio:checked');
+                ongkir = activeKurir ? parseFloat(activeKurir.dataset.tarif || '0') : 0;
+            }
+            if (summaryOngkir) summaryOngkir.textContent = ongkir > 0 ? formatRupiah(ongkir) : 'Gratis';
+            if (summaryTotal) summaryTotal.textContent = formatRupiah(subtotalProduk + ongkir);
+        }
 
         function toggleMetode(metode) {
             if (metode === 'ambil') {
                 if (boxToko) boxToko.classList.remove('hidden');
                 if (fieldAlamat) fieldAlamat.classList.add('hidden');
+                if (fieldKurir) fieldKurir.classList.add('hidden');
                 if (inputAlamat) inputAlamat.removeAttribute('required');
                 if (labelNama) labelNama.textContent = 'Nama Pengambil';
                 if (hintNama) hintNama.textContent = 'Orang yang akan mengambil tanaman di toko';
@@ -246,11 +315,12 @@
                 }
                 if (ringkasanInfo) {
                     ringkasanInfo.className = 'mt-5 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-950 leading-relaxed';
-                    ringkasanInfo.innerHTML = 'Pesanan akan <strong>diambil langsung</strong> di toko <strong>' + namaToko + '</strong> (bebas ongkir). Koordinasikan jadwal pengambilan dengan penjual via WhatsApp.';
+                    ringkasanInfo.innerHTML = 'Pesanan akan <strong>diambil langsung</strong> di toko <strong>' + namaToko + '</strong> (bebas ongkir). Pembayaran diproses aman melalui sistem TanamKu.';
                 }
             } else {
                 if (boxToko) boxToko.classList.add('hidden');
                 if (fieldAlamat) fieldAlamat.classList.remove('hidden');
+                if (fieldKurir) fieldKurir.classList.remove('hidden');
                 if (inputAlamat) inputAlamat.setAttribute('required', 'required');
                 if (labelNama) labelNama.textContent = 'Nama Penerima';
                 if (hintNama) hintNama.textContent = 'Nama penerima paket pesanan';
@@ -260,10 +330,15 @@
                 }
                 if (ringkasanInfo) {
                     ringkasanInfo.className = 'mt-5 p-3.5 rounded-lg bg-sky-50 border border-sky-200 text-[11px] text-sky-900 leading-relaxed';
-                    ringkasanInfo.innerHTML = 'Pesanan dikirim ke WhatsApp <strong>' + namaToko + '</strong>. Pembayaran dan pengiriman diatur langsung antara Anda dan penjual — TanamKu tidak memproses pembayaran.';
+                    ringkasanInfo.innerHTML = 'Pembayaran diproses aman melalui <strong>TanamKu (Midtrans)</strong>. Dana diteruskan ke penjual <strong>' + namaToko + '</strong> setelah pesanan diproses.';
                 }
             }
+            updateTotals();
         }
+
+        document.querySelectorAll('.js-kurir-radio').forEach((r) => {
+            r.addEventListener('change', updateTotals);
+        });
 
         radios.forEach(function (radio) {
             radio.addEventListener('change', function () {

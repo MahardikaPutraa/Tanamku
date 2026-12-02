@@ -73,10 +73,9 @@
         {{-- Keterangan pihak ketiga --}}
         <div class="mt-10 rounded-2xl bg-slate-50/80 border border-slate-200/80 px-5 py-4">
             <p class="text-xs text-slate-600 leading-relaxed">
-                <strong class="text-slate-800">TanamKu adalah pihak ketiga.</strong>
-                Kami tidak memiliki produk yang dijual, tidak memproses pembayaran, dan tidak menangani pengiriman.
-                Harga, ketersediaan stok, serta panduan perawatan dikelola oleh masing-masing penjual. Pembayaran dan
-                pengiriman disepakati langsung antara pembeli dan penjual melalui WhatsApp.
+                <strong class="text-slate-800">TanamKu adalah platform marketplace pihak ketiga.</strong>
+                Seluruh transaksi dan pembayaran diproses secara aman di dalam sistem TanamKu melalui Payment Gateway resmi.
+                Harga, ketersediaan stok, serta pengemasan dikelola oleh masing-masing mitra penjual terverifikasi.
             </p>
         </div>
 

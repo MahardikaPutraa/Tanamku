@@ -2,14 +2,17 @@
 
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ModerationController as AdminModerationController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PlantController as AdminPlantController;
 use App\Http\Controllers\Admin\StoreController as AdminStoreController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MidtransController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PlantController;
 use App\Http\Controllers\ReviewController;
@@ -32,6 +35,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [PlantController::class, 'index'])->name('plants.index');
 Route::get('/tanaman/{plant:slug}', [PlantController::class, 'show'])->name('plants.show');
 Route::get('/toko/{store:slug}', [StoreController::class, 'show'])->name('stores.show');
+Route::post('/midtrans/callback', [MidtransController::class, 'callback'])->name('midtrans.callback');
 
 // Pintu masuk panel: tidak ada tautan di UI publik.
 Route::get('/masuk', function () {
@@ -89,13 +93,25 @@ Route::middleware('auth')->group(function () {
     Route::patch('/keranjang/{cartItem}', [CartController::class, 'update'])->name('carts.update');
     Route::delete('/keranjang/{cartItem}', [CartController::class, 'destroy'])->name('carts.destroy');
 
+    Route::get('/checkout', [CheckoutController::class, 'createMulti'])->name('checkout.multi');
+    Route::post('/checkout', [CheckoutController::class, 'storeMulti'])->middleware('throttle:15,1')->name('checkout.multi.store');
     Route::get('/checkout/{store:slug}', [CheckoutController::class, 'create'])->name('checkout.create');
     Route::post('/checkout/{store:slug}', [CheckoutController::class, 'store'])->middleware('throttle:15,1')->name('checkout.store');
 
     Route::get('/pesanan', [OrderController::class, 'mine'])->name('orders.mine');
     Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/pesanan/{order}/midtrans/token', [MidtransController::class, 'createToken'])->name('orders.midtrans.token');
+    Route::post('/pesanan/{order}/midtrans/sync', [MidtransController::class, 'syncStatus'])->name('orders.midtrans.sync');
     Route::patch('/pesanan/{order}/selesai', [OrderController::class, 'markCompleted'])->name('orders.complete');
     Route::post('/pesanan/{order}/ulasan', [ReviewController::class, 'store'])->name('reviews.store');
+
+    // Chat Pembeli <-> Penjual (dalam platform)
+    Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
+    Route::get('/chat/widget/list', [ChatController::class, 'widgetList'])->name('chat.widget.list');
+    Route::post('/chat/mulai/{store:slug}', [ChatController::class, 'start'])->name('chat.start');
+    Route::get('/chat/{conversation}', [ChatController::class, 'show'])->name('chat.show');
+    Route::post('/chat/{conversation}/kirim', [ChatController::class, 'store'])->middleware('throttle:30,1')->name('chat.store');
+    Route::get('/chat/{conversation}/pesan', [ChatController::class, 'poll'])->name('chat.poll');
 });
 
 // ------------------------------------------------- Penjual (seller)
@@ -139,4 +155,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/pesanan', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/pesanan/export', [AdminOrderController::class, 'exportCsv'])->name('orders.export');
+
+    Route::get('/moderasi-chat', [AdminModerationController::class, 'index'])->name('moderation.index');
 });
