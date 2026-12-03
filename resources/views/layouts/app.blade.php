@@ -511,6 +511,7 @@
     </script>
 
     @include('partials.chat-widget')
+    @include('partials.tanamai-widget')
 
     @stack('scripts')
 </body>

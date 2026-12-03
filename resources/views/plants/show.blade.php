@@ -269,6 +269,48 @@
                         </div>
                     @endauth
 
+                    {{-- Asisten AI Perawatan Tanaman (TanamAI) --}}
+                    <div class="pt-3 border-t border-slate-100">
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                                        </svg>
+                                    </span>
+                                    <div>
+                                        <p class="text-xs font-extrabold text-slate-900">Tanya TanamAI</p>
+                                        <p class="text-[11px] text-emerald-700">Konsultasi cara merawat {{ $plant->nama }}</p>
+                                    </div>
+                                </div>
+                                <button type="button"
+                                        onclick='window.TanamAiWidget?.open({ id: {{ $plant->id }}, name: @json($plant->nama) })'
+                                        class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition-colors shrink-0">
+                                    Buka AI
+                                </button>
+                            </div>
+
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button"
+                                        onclick='window.TanamAiWidget?.ask(@json("Apakah {$plant->nama} mudah dirawat?"), { id: {{ $plant->id }}, name: @json($plant->nama) })'
+                                        class="px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors">
+                                    Apakah tanaman ini mudah dirawat?
+                                </button>
+                                <button type="button"
+                                        onclick='window.TanamAiWidget?.ask("Cara menyiram dan kebutuhan cahayanya bagaimana?", { id: {{ $plant->id }}, name: @json($plant->nama) })'
+                                        class="px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors">
+                                    Cara siram &amp; cahaya
+                                </button>
+                                <button type="button"
+                                        onclick='window.TanamAiWidget?.ask("Tips agar daun tidak cepat layu atau menguning?", { id: {{ $plant->id }}, name: @json($plant->nama) })'
+                                        class="px-2.5 py-1 rounded-full bg-white border border-emerald-200 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors">
+                                    Tips cegah daun layu
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
                     {{-- Bagikan Produk (DOM Inspection Contract Preserved) --}}
                     <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                         <span>Bagikan tanaman ini:</span>

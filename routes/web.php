@@ -23,6 +23,7 @@ use App\Http\Controllers\Seller\OrderController as SellerOrderController;
 use App\Http\Controllers\Seller\PlantController as SellerPlantController;
 use App\Http\Controllers\Seller\StoreController as SellerStoreController;
 use App\Http\Controllers\StoreController;
+use App\Http\Controllers\TanamAiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,6 +38,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/katalog', [PlantController::class, 'index'])->name('plants.index');
 Route::get('/tanaman/{plant:slug}', [PlantController::class, 'show'])->name('plants.show');
 Route::get('/toko/{store:slug}', [StoreController::class, 'show'])->name('stores.show');
+Route::post('/tanam-ai/tanya', [TanamAiController::class, 'ask'])->middleware('throttle:25,1')->name('tanam-ai.ask');
 Route::post('/midtrans/callback', [MidtransController::class, 'callback'])->name('midtrans.callback');
 
 // Pintu masuk panel: tidak ada tautan di UI publik.
