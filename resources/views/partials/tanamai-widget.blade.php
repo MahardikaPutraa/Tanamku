@@ -2,12 +2,14 @@
     $sembunyikanTanamAi = request()->routeIs('admin.*', 'profile.*', 'login', 'register', 'register.*', 'password.*');
     $chatWidgetTampil = auth()->check() && (auth()->user()->isBuyer() || auth()->user()->isSeller());
     $posisiBottomAi = request()->routeIs('plants.*') ? 'bottom-5' : 'bottom-20 md:bottom-5';
-    $posisiRightLauncher = $chatWidgetTampil ? 'right-[6.75rem] sm:right-[7.5rem]' : 'right-4 sm:right-5';
+    $posisiBottomLauncher = $chatWidgetTampil
+        ? (request()->routeIs('plants.*') ? 'bottom-[4.5rem]' : 'bottom-[8.25rem] md:bottom-[4.5rem]')
+        : $posisiBottomAi;
 @endphp
 
 @unless ($sembunyikanTanamAi)
-    {{-- Tombol Pill Mengambang TanamAI (Kanan Bawah, sebelah Chat) --}}
-    <div id="tk-ai-launcher-wrap" class="fixed {{ $posisiBottomAi }} {{ $posisiRightLauncher }} z-[65]">
+    {{-- Tombol Pill Mengambang TanamAI (Kanan Bawah, bertumpuk di atas Chat) --}}
+    <div id="tk-ai-launcher-wrap" class="fixed {{ $posisiBottomLauncher }} right-4 sm:right-5 z-[65]">
         <button type="button" id="tk-ai-launcher"
                 class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-3 rounded-2xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-xl shadow-emerald-600/25 hover:bg-emerald-700 hover:scale-105 active:scale-95 transition-all"
                 title="Tanya TanamAI seputar perawatan tanaman">
