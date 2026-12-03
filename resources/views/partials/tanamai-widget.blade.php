@@ -3,7 +3,7 @@
     $chatWidgetTampil = auth()->check() && (auth()->user()->isBuyer() || auth()->user()->isSeller());
     $posisiBottomAi = request()->routeIs('plants.*') ? 'bottom-5' : 'bottom-20 md:bottom-5';
     $posisiBottomLauncher = $chatWidgetTampil
-        ? (request()->routeIs('plants.*') ? 'bottom-[4.5rem]' : 'bottom-[8.25rem] md:bottom-[4.5rem]')
+        ? (request()->routeIs('plants.*') ? 'bottom-[4.25rem] sm:bottom-[4.75rem]' : 'bottom-[7.85rem] md:bottom-[4.75rem]')
         : $posisiBottomAi;
 @endphp
 
@@ -11,7 +11,7 @@
     {{-- Tombol Pill Mengambang TanamAI (Kanan Bawah, bertumpuk di atas Chat) --}}
     <div id="tk-ai-launcher-wrap" class="fixed {{ $posisiBottomLauncher }} right-4 sm:right-5 z-[65]">
         <button type="button" id="tk-ai-launcher"
-                class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-3 rounded-2xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-xl shadow-emerald-600/25 hover:bg-emerald-700 hover:scale-105 active:scale-95 transition-all"
+                class="inline-flex items-center justify-center gap-1.5 sm:gap-2 min-w-[104px] sm:min-w-[116px] px-3 sm:px-4 py-2.5 sm:py-3 rounded-2xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-xl shadow-emerald-600/25 hover:bg-emerald-700 hover:scale-105 active:scale-95 transition-all"
                 title="Tanya TanamAI seputar perawatan tanaman">
             <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
