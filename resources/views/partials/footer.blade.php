@@ -8,11 +8,8 @@
             {{-- Identitas platform --}}
             <div class="md:col-span-2 space-y-3.5">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm shadow-primary/20">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-                        </svg>
-                    </div>
+                    <img src="{{ asset('images/logo-tanamku.png') }}" alt="TanamKu"
+                         class="w-9 h-9 rounded-xl object-cover shadow-sm shadow-primary/20">
                     <span class="text-xl font-extrabold tracking-tight text-primary">Tanam<span class="text-emerald-600">Ku</span></span>
                 </div>
 

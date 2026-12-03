@@ -15,7 +15,7 @@
 
                 {{-- Floating Balanced Badge di Banner Kiri --}}
                 <div class="hero-float-left absolute top-5 right-5 sm:top-8 sm:right-8 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-3.5 py-2 shadow-lg hidden sm:flex items-center gap-2.5 pointer-events-none select-none z-10">
-                    <span class="text-xl">🌿</span>
+                    <img src="{{ asset('images/logo-tanamku-transparent.png') }}" alt="TanamKu" class="w-6 h-6 object-contain shrink-0">
                     <div>
                         <p class="text-[10px] font-bold text-emerald-200 uppercase tracking-wider">Garansi Segar</p>
                         <p class="text-xs font-black text-white">100% Kebun Terverifikasi</p>
@@ -25,7 +25,8 @@
                 <div>
                     <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-white/15 text-emerald-100 backdrop-blur-md ring-1 ring-white/25 shadow-xs">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        🌿 Marketplace Tanaman Hias #1 Indonesia
+                        <img src="{{ asset('images/logo-tanamku-transparent.png') }}" alt="" class="w-4 h-4 object-contain shrink-0">
+                        <span>Marketplace Tanaman Hias #1 Indonesia</span>
                     </div>
 
                     <h1 class="mt-4 sm:mt-5 text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">

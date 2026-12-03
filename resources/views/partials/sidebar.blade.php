@@ -88,11 +88,8 @@
     {{-- Header Bar Mobile (Tampil di layar < md) --}}
     <div class="flex items-center justify-between p-3.5 sm:p-4 border-b border-slate-100 md:hidden bg-white">
         <a href="{{ $u->isAdmin() ? route('admin.dashboard') : route('seller.dashboard') }}" class="flex items-center gap-2.5 group">
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-emerald-700 flex items-center justify-center text-white shadow-xs">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-                </svg>
-            </div>
+            <img src="{{ asset('images/logo-tanamku.png') }}" alt="TanamKu"
+                 class="w-8 h-8 rounded-xl object-cover shadow-xs">
             <div class="leading-tight">
                 <p class="text-sm font-extrabold tracking-tight text-primary">Tanam<span class="text-emerald-500">Ku</span></p>
                 <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">{{ $u->isAdmin() ? 'Panel Admin' : 'Panel Penjual' }}</p>
@@ -114,11 +111,8 @@
             @if ($tanpaNavbar)
                 {{-- Brand: pengganti navbar atas di panel admin (Desktop) --}}
                 <a href="{{ route('admin.dashboard') }}" class="hidden md:flex items-center gap-2.5 px-2 py-1.5 group">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-emerald-700 flex items-center justify-center text-white shadow-sm shadow-primary/20 group-hover:scale-105 transition-transform">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-                        </svg>
-                    </div>
+                    <img src="{{ asset('images/logo-tanamku.png') }}" alt="TanamKu"
+                         class="w-9 h-9 rounded-xl object-cover shadow-sm shadow-primary/20 group-hover:scale-105 transition-transform">
                     <div class="leading-tight">
                         <p class="text-base font-extrabold tracking-tight text-primary">Tanam<span class="text-emerald-500">Ku</span></p>
                         <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Panel Admin</p>

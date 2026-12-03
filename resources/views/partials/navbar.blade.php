@@ -53,11 +53,8 @@
                     </a>
                 @endif
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-emerald-700 flex items-center justify-center text-white shadow-md shadow-primary/25 group-hover:scale-105 group-hover:rotate-3 transition-transform">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-                        </svg>
-                    </div>
+                    <img src="{{ asset('images/logo-tanamku.png') }}" alt="TanamKu"
+                         class="w-10 h-10 rounded-2xl object-cover shadow-md shadow-primary/25 group-hover:scale-105 group-hover:rotate-3 transition-transform">
                     <div>
                         <span class="text-2xl font-black tracking-tight text-primary">
                             Tanam<span class="text-emerald-500">Ku</span>

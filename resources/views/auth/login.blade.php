@@ -7,11 +7,8 @@
         <div class="w-full max-w-md">
             <div class="bg-white rounded-3xl border border-slate-200/80 shadow-lg p-6 sm:p-8">
                 <div class="text-center">
-                    <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-primary to-emerald-700 flex items-center justify-center text-white shadow-md shadow-primary/25">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
-                        </svg>
-                    </div>
+                    <img src="{{ asset('images/logo-tanamku.png') }}" alt="TanamKu"
+                         class="w-12 h-12 mx-auto rounded-2xl object-cover shadow-md shadow-primary/25">
                     <h1 class="mt-4 text-2xl font-extrabold text-slate-900 tracking-tight">Masuk ke TanamKu</h1>
                     <p class="mt-1.5 text-xs text-slate-500">Kelola toko atau pantau pesanan tanaman Anda dengan mudah.</p>
                 </div>
