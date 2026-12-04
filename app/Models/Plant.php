@@ -67,6 +67,12 @@ class Plant extends Model
 
     public function getRatingRataRataAttribute(): ?float
     {
+        if ($this->relationLoaded('reviews')) {
+            $avg = $this->reviews->avg('rating');
+
+            return $avg ? round((float) $avg, 1) : null;
+        }
+
         $avg = $this->reviews()->avg('rating');
 
         return $avg ? round((float) $avg, 1) : null;
@@ -74,6 +80,10 @@ class Plant extends Model
 
     public function getTotalUlasanAttribute(): int
     {
+        if ($this->relationLoaded('reviews')) {
+            return $this->reviews->count();
+        }
+
         return $this->reviews()->count();
     }
 

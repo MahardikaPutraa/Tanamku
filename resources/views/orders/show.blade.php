@@ -270,12 +270,12 @@
                 </div>
             </div>
 
-            {{-- Ulasan Produk (Bila Pesanan Selesai & User adalah Pembeli) --}}
-            @if ($order->status === 'selesai' && auth()->user()->isBuyer())
-                <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-6">
+            {{-- Ulasan & Rating Produk (Bila Pesanan Sudah Dibayar / Dikirim / Selesai & User adalah Pembeli) --}}
+            @if (in_array($order->status, ['sudah_dibayar', 'diproses', 'dikirim', 'selesai'], true) && auth()->user()->isBuyer())
+                <div id="ulasan-pesanan" class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6 space-y-6">
                     <div class="pb-3 border-b border-slate-100">
-                        <h2 class="text-base font-extrabold text-slate-900 tracking-tight">Ulasan Tanaman</h2>
-                        <p class="mt-1 text-xs text-slate-500">Beri ulasan dan rating untuk tanaman yang telah Anda beli.</p>
+                        <h2 class="text-base font-extrabold text-slate-900 tracking-tight">Beri Rating &amp; Ulasan Tanaman</h2>
+                        <p class="mt-1 text-xs text-slate-500">Rating Anda akan langsung tampil di halaman katalog dan produk.</p>
                     </div>
 
                     <div class="space-y-6 divide-y divide-slate-100">
@@ -316,19 +316,27 @@
                                         @endif
                                     </div>
                                 @elseif ($item->plant_id)
-                                    <form method="POST" action="{{ route('reviews.store', $order) }}" class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                                    <form method="POST" action="{{ route('reviews.store', $order) }}" class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3 js-star-rating-form">
                                         @csrf
                                         <input type="hidden" name="plant_id" value="{{ $item->plant_id }}">
+                                        <input type="hidden" name="rating" value="5" class="js-star-rating-input">
 
                                         <div>
-                                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Rating Bintang</label>
-                                            <div class="flex flex-wrap items-center gap-3">
-                                                @foreach ([5 => '⭐⭐⭐⭐⭐ (Sangat Puas)', 4 => '⭐⭐⭐⭐ (Puas)', 3 => '⭐⭐⭐ (Cukup)', 2 => '⭐⭐ (Kurang)', 1 => '⭐ (Kecewa)'] as $val => $label)
-                                                    <label class="inline-flex items-center text-xs text-slate-700 cursor-pointer font-medium">
-                                                        <input type="radio" name="rating" value="{{ $val }}" @checked($loop->first) class="text-primary focus:ring-primary mr-1.5">
-                                                        {{ $val }} ★
-                                                    </label>
-                                                @endforeach
+                                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Pilih Rating Bintang</label>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <div class="flex items-center gap-1 js-star-buttons" role="radiogroup" aria-label="Rating Bintang">
+                                                    @for ($star = 1; $star <= 5; $star++)
+                                                        <button type="button"
+                                                                data-star="{{ $star }}"
+                                                                class="js-star-btn p-1 rounded-lg text-amber-400 hover:scale-110 transition-transform focus:outline-none"
+                                                                title="{{ $star }} Bintang">
+                                                            <svg class="w-7 h-7 fill-current" viewBox="0 0 20 20">
+                                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                                            </svg>
+                                                        </button>
+                                                    @endfor
+                                                </div>
+                                                <span class="text-xs font-bold text-slate-700 js-star-label">5 / 5 — Sangat Puas</span>
                                             </div>
                                         </div>
 
@@ -339,7 +347,7 @@
                                         </div>
 
                                         <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover shadow-2xs transition-all">
-                                            Kirim Ulasan
+                                            Kirim Rating &amp; Ulasan
                                         </button>
                                     </form>
                                 @endif
@@ -529,3 +537,49 @@
         </script>
     @endpush
 @endif
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const labels = {
+                1: '1 / 5 — Kecewa',
+                2: '2 / 5 — Kurang',
+                3: '3 / 5 — Cukup',
+                4: '4 / 5 — Puas',
+                5: '5 / 5 — Sangat Puas',
+            };
+
+            document.querySelectorAll('.js-star-rating-form').forEach((form) => {
+                const input = form.querySelector('.js-star-rating-input');
+                const labelEl = form.querySelector('.js-star-label');
+                const buttons = form.querySelectorAll('.js-star-btn');
+
+                function renderStars(val) {
+                    buttons.forEach((btn) => {
+                        const star = Number(btn.dataset.star);
+                        btn.classList.toggle('text-amber-400', star <= val);
+                        btn.classList.toggle('text-slate-300', star > val);
+                    });
+                    if (labelEl) labelEl.textContent = labels[val] || '';
+                }
+
+                renderStars(Number(input?.value || 5));
+
+                buttons.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const val = Number(btn.dataset.star);
+                        if (input) input.value = String(val);
+                        renderStars(val);
+                    });
+                    btn.addEventListener('mouseenter', () => {
+                        renderStars(Number(btn.dataset.star));
+                    });
+                });
+
+                form.querySelector('.js-star-buttons')?.addEventListener('mouseleave', () => {
+                    renderStars(Number(input?.value || 5));
+                });
+            });
+        });
+    </script>
+@endpush

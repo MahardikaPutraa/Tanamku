@@ -12,7 +12,7 @@ class OrderController extends Controller
      */
     public function mine()
     {
-        $orders = Order::with(['store', 'items'])
+        $orders = Order::with(['store', 'items', 'reviews'])
             ->where('buyer_id', auth()->id())
             ->latest()
             ->paginate(10);

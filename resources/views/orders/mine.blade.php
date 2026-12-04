@@ -45,10 +45,29 @@
                                 </p>
                             </div>
 
-                            <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                            <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $order->status_badge }}">
                                     {{ $order->status_label }}
                                 </span>
+
+                                @if (in_array($order->status, ['sudah_dibayar', 'diproses', 'dikirim', 'selesai'], true))
+                                    @php
+                                        $jumlahItem = $order->items->pluck('plant_id')->filter()->unique()->count();
+                                        $jumlahDiulas = $order->reviews->pluck('plant_id')->unique()->count();
+                                        $semuaDiulas = $jumlahItem > 0 && $jumlahDiulas >= $jumlahItem;
+                                    @endphp
+                                    @if ($semuaDiulas)
+                                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                            ★ Sudah Dinilai
+                                        </span>
+                                    @else
+                                        <a href="{{ route('orders.show', $order) }}#ulasan-pesanan"
+                                           class="px-3 py-1.5 rounded-xl text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors">
+                                            ★ Beri Rating
+                                        </a>
+                                    @endif
+                                @endif
+
                                 <a href="{{ route('orders.show', $order) }}"
                                    class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors">
                                     Lihat Detail

@@ -16,7 +16,11 @@ class ReviewController extends Controller
         $user = auth()->user();
 
         abort_if($order->buyer_id !== $user->id, 403, 'Anda bukan pemilik pesanan ini.');
-        abort_if($order->status !== 'selesai', 422, 'Ulasan hanya dapat diberikan untuk pesanan yang sudah selesai.');
+        abort_if(
+            ! in_array($order->status, ['sudah_dibayar', 'diproses', 'dikirim', 'selesai'], true),
+            422,
+            'Ulasan dapat diberikan setelah pesanan dibayar atau selesai.'
+        );
 
         $data = $request->validate([
             'plant_id' => ['required', 'exists:plants,id'],
